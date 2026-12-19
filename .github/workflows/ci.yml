@@ -1,0 +1,71 @@
+name: CI
+
+# Every push and pull request: unit tests + full SDK build (type check, Fluent validation, React bundle).
+# No instance access is needed, so this also runs for pull requests from forks.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write        # test report
+  issues: write        # failure notification
+  pull-requests: write # test report comment on PRs
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    name: Unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Unit tests
+        run: npm run test:ci
+
+      - name: Unit test report
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: Unit tests
+          path: test-results.xml
+          reporter: java-junit
+
+      - name: Build (type check + Fluent + React)
+        run: npm run build
+
+      - name: Upload build package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sn-sentinel-build-${{ github.sha }}
+          path: dist/
+          retention-days: 14
+
+  notify:
+    name: Notify
+    needs: test-and-build
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/notify
+        with:
+          result: ${{ needs.test-and-build.result }}
+          workflow: CI
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          slack-webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
+          teams-webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}

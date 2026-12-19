@@ -1,0 +1,7 @@
+{
+    "scope": "x_2362746_sentinel",
+    "scopeId": "46f5e0a76a5e471692cbd8ffb5d876a9",
+    "name": "SN Sentinel",
+    "tsconfigPath": "./src/server/tsconfig.json",
+    "packageSourceCodeOnInstance": true
+}

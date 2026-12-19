@@ -1,0 +1,11 @@
+.DS_Store
+.now/
+dist/
+node_modules/
+target/
+*.tsbuildinfo
+.jest_cache
+# simulator state
+scripts/.last-batch.json
+test-results.xml
+atf-results.xml

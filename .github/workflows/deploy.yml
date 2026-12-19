@@ -1,0 +1,107 @@
+name: Deploy and ATF
+
+# main branch (after CI passes), manual runs, and every night:
+# 1. unit tests + build, 2. deploy to the ServiceNow instance, 3. run the ATF suite on the instance.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 9 * * 1-5'   # 9:17 UTC on weekdays: catches instance drift (upgrades, config changes)
+
+permissions:
+  contents: read
+  checks: write
+  issues: write
+
+concurrency:
+  group: deploy-pdi      # never deploy twice at the same time
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to instance
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: pdi   # optional: add required reviewers to this environment in GitHub settings
+    env:
+      SN_SDK_NO_UPDATE_CHECK: 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm run test:ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Check instance secrets
+        env:
+          SN_INSTANCE_URL: ${{ secrets.SN_INSTANCE_URL }}
+          SN_USER: ${{ secrets.SN_USER }}
+          SN_PASSWORD: ${{ secrets.SN_PASSWORD }}
+        run: |
+          if [ -z "$SN_INSTANCE_URL" ] || [ -z "$SN_USER" ] || [ -z "$SN_PASSWORD" ]; then
+            echo "::error::Set the repository secrets SN_INSTANCE_URL, SN_USER and SN_PASSWORD (see docs/CI-CD.md)."
+            exit 1
+          fi
+
+      - name: Wake the instance (PDIs sleep)
+        env:
+          SN_INSTANCE_URL: ${{ secrets.SN_INSTANCE_URL }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$SN_INSTANCE_URL/stats.do" || true)
+            echo "Attempt $i: HTTP $code"
+            if [ "$code" = "200" ] || [ "$code" = "401" ] || [ "$code" = "302" ]; then exit 0; fi
+            sleep 30
+          done
+          echo "::error::The instance did not answer. Wake the PDI at developer.servicenow.com."
+          exit 1
+
+      - name: Deploy (now-sdk install)
+        env:
+          SN_SDK_NODE_ENV: SN_SDK_CI_INSTALL
+          SN_SDK_AUTH_TYPE: basic
+          SN_SDK_INSTANCE_URL: ${{ secrets.SN_INSTANCE_URL }}
+          SN_SDK_USER: ${{ secrets.SN_USER }}
+          SN_SDK_USER_PWD: ${{ secrets.SN_PASSWORD }}
+        run: npx now-sdk install
+
+      - name: ATF suite on the instance
+        env:
+          SN_INSTANCE_URL: ${{ secrets.SN_INSTANCE_URL }}
+          SN_USER: ${{ secrets.SN_USER }}
+          SN_PASSWORD: ${{ secrets.SN_PASSWORD }}
+        run: npm run test:atf
+
+      - name: ATF test report
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: ATF (instance)
+          path: atf-results.xml
+          reporter: java-junit
+          fail-on-empty: false
+
+  notify:
+    name: Notify
+    needs: deploy
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/notify
+        with:
+          result: ${{ needs.deploy.result }}
+          workflow: Deploy and ATF
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          slack-webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
+          teams-webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
