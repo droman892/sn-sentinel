@@ -6,11 +6,12 @@
         try {
             var m = new GlideRecord('sys_module');
             m.addQuery('path', 'ENDSWITH', '/src/server/' + rel);
+            m.orderByDesc('sys_updated_on'); // newest app version first
             m.setLimit(1);
             m.query();
             if (m.next()) path = m.getValue('path');
         } catch (e) { /* fall back below */ }
-        return require(path || ('x_2362746_sentinel/sn-sentinel/0.0.1/src/server/' + rel));
+        return require(path || ('x_2362746_sentinel/sn-sentinel/1.0.0/src/server/' + rel));
     }
     var P = 'api/';
     var handlers = {
@@ -22,6 +23,7 @@
         'GET /dashboard': mod(P + 'dashboard-api.ts').getDashboard,
         'POST /demo/reset': mod(P + 'demo-api.ts').postDemoReset,
         'POST /demo/history': mod(P + 'demo-api.ts').postDemoHistory,
+        'POST /incidents/{incident}/steps/{step}': mod(P + 'playbook-api.ts').postStep,
     };
     describe('SN Sentinel API authorization', function () {
         Object.keys(handlers).forEach(function (name) {

@@ -1,0 +1,46 @@
+{
+    "$comment": "Contract between GET /dashboard (src/server/api/dashboard-api.ts) and the React client (src/client/services/api.ts). The post-deploy smoke test checks the live instance against it.",
+    "type": "object",
+    "required": ["generated_at", "is_admin", "kpis", "mtta_minutes", "alarms_by_type", "totals", "suppression_reasons", "api_health", "open_incidents", "sites", "recent_alarms"],
+    "properties": {
+        "generated_at": { "type": "string" },
+        "is_admin": { "type": "boolean" },
+        "mtta_minutes": { "type": "integer", "minimum": -1 },
+        "kpis": {
+            "type": "object",
+            "required": ["alarms_24h", "suppressed_24h", "correlated_24h", "incidents_created_24h", "noise_reduction_pct", "open_incidents", "open_critical", "devices_total", "devices_offline", "devices_degraded", "open_maintenance", "open_coordinated", "escalated_open", "unacknowledged_open"],
+            "properties": {
+                "noise_reduction_pct": { "type": "integer", "minimum": 0 },
+                "open_incidents": { "type": "integer", "minimum": 0 },
+                "devices_total": { "type": "integer", "minimum": 0 }
+            }
+        },
+        "totals": { "type": "object", "required": ["open_incidents", "alarms_24h", "devices"] },
+        "suppression_reasons": { "type": "object" },
+        "api_health": { "type": "object", "required": ["calls_1h", "errors_24h", "alarms_15m", "avg_ms_1h", "max_ms_1h", "last_call", "last_endpoint"] },
+        "alarms_by_type": { "type": "array", "items": { "type": "object", "required": ["type", "label", "total", "suppressed", "correlated"] } },
+        "open_incidents": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": ["sys_id", "number", "priority", "priority_label", "priority_reason", "state", "short_description", "summary", "site", "alarm_type", "alarm_count", "assignment_group", "coordinated", "parent", "parent_sys_id", "created", "playbook", "steps_total", "steps_done", "acknowledged_at", "steps"],
+                "properties": {
+                    "number": { "type": "string", "pattern": "^SSI\\d{7}$" },
+                    "coordinated": { "type": "boolean" },
+                    "steps_total": { "type": "integer", "minimum": 0 },
+                    "steps_done": { "type": "integer", "minimum": 0 },
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": ["sys_id", "order", "step", "state", "completed_by", "completed_at", "note"],
+                            "properties": { "state": { "type": "string", "enum": ["pending", "done", "skipped"] }, "order": { "type": "integer", "minimum": 1 } }
+                        }
+                    }
+                }
+            }
+        },
+        "sites": { "type": "array", "items": { "type": "object", "required": ["sys_id", "name", "code", "city", "state", "security_level", "risk_score", "open_incidents", "alarms_24h", "devices"] } },
+        "recent_alarms": { "type": "array", "items": { "type": "object", "required": ["sys_id", "number", "type", "alarm_type", "device", "site", "site_id", "state", "suppression_reason", "incident", "event_time"] } }
+    }
+}

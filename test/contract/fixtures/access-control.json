@@ -1,0 +1,14 @@
+[
+    { "name": "forced door (Lenel/Genetec style door event)", "input": { "event_id": "88213", "door_id": "ACS-RDU-0001", "event_type": "DOOR_FORCED_OPEN", "occurred_at": "2026-12-18 22:14:03" },
+      "expect": { "ok": true, "alarm": { "external_event_id": "AC-88213", "device_id": "ACS-RDU-0001", "alarm_type": "door_forced", "severity": 1, "event_time": "2026-12-18 22:14:03", "source": "adapter:access-control" } } },
+    { "name": "denied badge keeps the credential", "input": { "id": "A-1", "reader_id": "ACS-DAL-0003", "event_type": "access_denied", "credential_id": "B-4471" },
+      "expect": { "ok": true, "alarm": { "external_event_id": "AC-A-1", "device_id": "ACS-DAL-0003", "alarm_type": "invalid_badge", "severity": 3, "source": "adapter:access-control", "badge_id": "B-4471" } } },
+    { "name": "anti-passback maps to invalid badge", "input": { "event_id": "9", "device_id": "ACS-IND-0001", "event_type": "ANTI_PASSBACK" },
+      "expect": { "ok": true, "alarm": { "alarm_type": "invalid_badge", "severity": 3 } } },
+    { "name": "held door", "input": { "event_id": "10", "door_id": "D", "event_type": "DOOR_HELD_OPEN" }, "expect": { "ok": true, "alarm": { "alarm_type": "door_held", "severity": 3 } } },
+    { "name": "reader tamper", "input": { "event_id": "11", "door_id": "D", "event_type": "READER_TAMPER" }, "expect": { "ok": true, "alarm": { "alarm_type": "tamper", "severity": 2 } } },
+    { "name": "normal door open is not an alarm", "input": { "event_id": "12", "door_id": "D", "event_type": "DOOR_OPENED" }, "expect": { "ok": false, "message": "Unsupported access-control event_type" } },
+    { "name": "no device", "input": { "event_id": "13", "event_type": "DOOR_FORCED_OPEN" }, "expect": { "ok": false, "message": "door_id or reader_id is required" } },
+    { "name": "no event id", "input": { "door_id": "D", "event_type": "DOOR_FORCED_OPEN" }, "expect": { "ok": false, "message": "event_id is required" } },
+    { "name": "array is not one event", "input": [], "expect": { "ok": false, "message": "must be a JSON object" } }
+]

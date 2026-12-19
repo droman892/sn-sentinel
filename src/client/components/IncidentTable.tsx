@@ -1,6 +1,12 @@
 import React, { useMemo, useState } from 'react'
 import { IncidentRow, ago, recordUrl, listUrl } from '../services/api'
 import Panel from './Panel'
+import Playbook from './Playbook'
+
+function mtta(m: number): string {
+    if (m < 0) return '—'
+    return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`
+}
 
 /** Coordinated parents first, each followed by its children; then the rest by priority. */
 function order(rows: IncidentRow[]): { row: IncidentRow; child: boolean }[] {
@@ -14,7 +20,7 @@ function order(rows: IncidentRow[]): { row: IncidentRow; child: boolean }[] {
     return out
 }
 
-export default function IncidentTable({ rows, total }: { rows: IncidentRow[]; total: number }) {
+export default function IncidentTable({ rows, total, mttaMinutes, onChanged }: { rows: IncidentRow[]; total: number; mttaMinutes: number; onChanged: () => void }) {
     const [open, setOpen] = useState<string>('')
     const ordered = useMemo(() => order(rows), [rows])
     const list = listUrl('x_2362746_sentinel_incident', 'active=true^ORDERBYpriority')
@@ -23,19 +29,21 @@ export default function IncidentTable({ rows, total }: { rows: IncidentRow[]; to
             className="incidents"
             title={<>Open Security Incidents <span className="muted">{total}</span></>}
             right={<a className="panel-link" href={list} target="_blank" rel="noreferrer">Open List ↗</a>}
-            footer={<>Showing {rows.length} of {total} · <a href={list} target="_blank" rel="noreferrer">View All in ServiceNow ↗</a></>}
+            footer={<>Showing {rows.length} of {total} · <span title="Mean time from the first alarm to the first playbook step, incidents of the last 24 hours">Avg. Time to Acknowledge <strong>{mtta(mttaMinutes)}</strong></span> · <a href={list} target="_blank" rel="noreferrer">View All in ServiceNow ↗</a></>}
         >
             {rows.length === 0 ? (
                 <div className="empty">No open incidents. All quiet.</div>
             ) : (
                 <table className="grid">
                     <thead>
-                        <tr><th>Pri</th><th>Number</th><th>Incident</th><th>Site</th><th className="num">Alarms</th><th>Age</th><th /></tr>
+                        <tr><th scope="col">Pri</th><th scope="col">Number</th><th scope="col">Incident</th><th scope="col">Site</th><th scope="col" className="num">Alarms</th><th scope="col">Steps</th><th scope="col">Age</th><th scope="col"><span className="sr-only">Details</span></th></tr>
                     </thead>
                     <tbody>
                         {ordered.map(({ row: r, child }) => (
                             <React.Fragment key={r.sys_id}>
                                 <tr className={`${r.coordinated ? 'row-combo' : ''} ${child ? 'row-child' : ''}`}
+                                    tabIndex={0} aria-label={`${r.number}, priority ${r.priority}: ${r.short_description}. Press Enter to open in ServiceNow.`}
+                                    onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) window.open(recordUrl('x_2362746_sentinel_incident', r.sys_id), '_blank') }}
                                     onClick={() => window.open(recordUrl('x_2362746_sentinel_incident', r.sys_id), '_blank')}>
                                     <td><span className={`pri pri-${r.priority}`} title={r.priority_reason || r.priority_label}>P{r.priority}</span></td>
                                     <td className="mono">{child ? '↳ ' : ''}{r.number}</td>
@@ -47,10 +55,19 @@ export default function IncidentTable({ rows, total }: { rows: IncidentRow[]; to
                                     </td>
                                     <td>{r.site}</td>
                                     <td className="num"><span className="count">{r.alarm_count}</span></td>
+                                    <td className="nowrap">
+                                        {r.steps_total > 0
+                                            ? <span className={`steps-pill ${r.steps_done === r.steps_total ? 'complete' : r.steps_done === 0 ? 'new' : ''}`}
+                                                title={r.steps_done === 0 ? 'Not acknowledged yet' : `${r.steps_done} of ${r.steps_total} playbook steps handled`}>
+                                                {r.steps_done}/{r.steps_total}
+                                            </span>
+                                            : <span className="muted">—</span>}
+                                    </td>
                                     <td className="muted nowrap">{ago(r.created)}</td>
                                     <td>
-                                        {r.summary && (
-                                            <button className="icon-button" title="Show the incident summary" aria-label="Show the incident summary"
+                                        {(r.summary || r.steps_total > 0) && (
+                                            <button className="icon-button" aria-expanded={open === r.sys_id} aria-controls={`detail-${r.sys_id}`}
+                                                title="Show the summary and the response playbook" aria-label={`Show the summary and the response playbook for ${r.number}`}
                                                 onClick={(e) => { e.stopPropagation(); setOpen(open === r.sys_id ? '' : r.sys_id) }}>
                                                 {open === r.sys_id ? '▾' : '▸'}
                                             </button>
@@ -58,7 +75,14 @@ export default function IncidentTable({ rows, total }: { rows: IncidentRow[]; to
                                     </td>
                                 </tr>
                                 {open === r.sys_id && (
-                                    <tr className="summary-row"><td colSpan={7}><pre className="summary">{r.summary}</pre></td></tr>
+                                    <tr className="summary-row" id={`detail-${r.sys_id}`}>
+                                        <td colSpan={8}>
+                                            <div className="detail">
+                                                {r.summary && <pre className="summary">{r.summary}</pre>}
+                                                <Playbook row={r} onChanged={onChanged} />
+                                            </div>
+                                        </td>
+                                    </tr>
                                 )}
                             </React.Fragment>
                         ))}

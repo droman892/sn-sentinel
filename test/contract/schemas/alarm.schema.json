@@ -1,0 +1,14 @@
+{
+    "$comment": "Contract between the vendor adapters and the correlation engine (AdaptedAlarm in src/server/integrations/adapters.ts).",
+    "type": "object",
+    "required": ["external_event_id", "device_id", "alarm_type", "severity", "source"],
+    "properties": {
+        "external_event_id": { "type": "string", "pattern": "^(AC|VMS|CID)-.+" },
+        "device_id": { "type": "string", "pattern": "\\S" },
+        "alarm_type": { "type": "string", "enum": ["door_forced", "door_held", "invalid_badge", "tamper", "motion", "device_offline"] },
+        "severity": { "type": "integer", "enum": [1, 2, 3, 4, 5] },
+        "event_time": { "type": "string" },
+        "source": { "type": "string", "enum": ["adapter:access-control", "adapter:vms", "adapter:contact-id"] },
+        "badge_id": { "type": "string" }
+    }
+}

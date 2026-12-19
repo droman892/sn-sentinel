@@ -57,3 +57,14 @@ Acl({ $id: Now.ID['acl_combo_write'], type: 'record', table: 'x_2362746_sentinel
 Acl({ $id: Now.ID['acl_combo_create'], type: 'record', table: 'x_2362746_sentinel_combo', operation: 'create', roles: [adminRole], adminOverrides: true })
 Acl({ $id: Now.ID['acl_mwindow_write'], type: 'record', table: 'x_2362746_sentinel_mwindow', operation: 'write', roles: [adminRole], adminOverrides: true })
 Acl({ $id: Now.ID['acl_mwindow_create'], type: 'record', table: 'x_2362746_sentinel_mwindow', operation: 'create', roles: [adminRole], adminOverrides: true })
+
+// Response playbooks: operators read; admins (SOC leads) edit the SOPs.
+Acl({ $id: Now.ID['acl_playbook_read'], type: 'record', table: 'x_2362746_sentinel_playbook', operation: 'read', roles: [operatorRole], adminOverrides: true })
+Acl({ $id: Now.ID['acl_playbook_write'], type: 'record', table: 'x_2362746_sentinel_playbook', operation: 'write', roles: [adminRole], adminOverrides: true })
+Acl({ $id: Now.ID['acl_playbook_create'], type: 'record', table: 'x_2362746_sentinel_playbook', operation: 'create', roles: [adminRole], adminOverrides: true })
+Acl({ $id: Now.ID['acl_playbook_delete'], type: 'record', table: 'x_2362746_sentinel_playbook', operation: 'delete', roles: [adminRole], adminOverrides: true })
+// Response steps: operators work them; steps are created by the business rule and deleted only by admins.
+Acl({ $id: Now.ID['acl_rstep_read'], type: 'record', table: 'x_2362746_sentinel_rstep', operation: 'read', roles: [operatorRole], adminOverrides: true })
+Acl({ $id: Now.ID['acl_rstep_write'], type: 'record', table: 'x_2362746_sentinel_rstep', operation: 'write', roles: [operatorRole], adminOverrides: true })
+Acl({ $id: Now.ID['acl_rstep_create'], type: 'record', table: 'x_2362746_sentinel_rstep', operation: 'create', roles: [adminRole], adminOverrides: true })
+Acl({ $id: Now.ID['acl_rstep_delete'], type: 'record', table: 'x_2362746_sentinel_rstep', operation: 'delete', roles: [adminRole], adminOverrides: true })

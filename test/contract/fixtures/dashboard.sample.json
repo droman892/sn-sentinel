@@ -1,0 +1,23 @@
+{
+    "totals": { "open_incidents": 1, "alarms_24h": 3, "devices": 2 },
+    "suppression_reasons": { "below_threshold": 2 },
+    "api_health": { "calls_1h": 4, "errors_24h": 0, "alarms_15m": 3, "avg_ms_1h": 210, "max_ms_1h": 480, "last_call": "2026-12-18 23:58:10", "last_endpoint": "/ingest/access-control" },
+    "generated_at": "2026-12-19 00:00:00",
+    "is_admin": true,
+    "kpis": { "alarms_24h": 3, "suppressed_24h": 2, "correlated_24h": 1, "incidents_created_24h": 1, "noise_reduction_pct": 67, "open_incidents": 1, "open_critical": 1, "devices_total": 2, "devices_offline": 0, "devices_degraded": 0, "open_maintenance": 0, "open_coordinated": 0, "escalated_open": 0, "unacknowledged_open": 0 },
+    "mtta_minutes": 4,
+    "alarms_by_type": [{ "type": "door_forced", "label": "Door Forced Open", "total": 3, "suppressed": 2, "correlated": 1 }],
+    "open_incidents": [{
+        "sys_id": "a1", "number": "SSI0001001", "priority": "1", "priority_label": "1 - Critical", "priority_reason": "", "state": "New",
+        "short_description": "Door Forced Open at Raleigh HQ", "summary": "3 forced-door alarms in 4 minutes.", "site": "Raleigh HQ", "alarm_type": "door_forced",
+        "alarm_count": 3, "assignment_group": "SOC", "coordinated": false, "parent": "", "parent_sys_id": "", "created": "2026-12-18 23:50:00",
+        "playbook": "Door forced open", "steps_total": 2, "steps_done": 1, "acknowledged_at": "2026-12-18 23:54:00",
+        "steps": [
+            { "sys_id": "s1", "order": 1, "step": "Pull up video", "state": "done", "completed_by": "Ana Ruiz", "completed_at": "2026-12-18 23:54:00", "note": "" },
+            { "sys_id": "s2", "order": 2, "step": "Call the site contact", "state": "pending", "completed_by": "", "completed_at": "", "note": "" }
+        ]
+    }],
+    "sites": [{ "sys_id": "x1", "name": "Raleigh HQ", "code": "RDU", "city": "Raleigh", "state": "NC", "security_level": "critical", "risk_score": 90, "open_incidents": 1, "alarms_24h": 3,
+        "devices": [{ "sys_id": "d1", "name": "Lobby Door", "device_id": "ACS-RDU-0001", "type": "Door", "status": "online", "location": "Lobby", "last_heartbeat": "2026-12-18 23:59:00" }] }],
+    "recent_alarms": [{ "sys_id": "r1", "number": "SAE0001003", "type": "Door Forced Open", "alarm_type": "door_forced", "device": "Lobby Door", "site": "Raleigh HQ", "site_id": "x1", "state": "correlated", "suppression_reason": "", "incident": "SSI0001001", "event_time": "2026-12-18 23:53:00" }]
+}

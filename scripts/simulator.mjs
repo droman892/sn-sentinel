@@ -13,10 +13,11 @@
  *   npm run sim -- replay        # resend the last batch (shows duplicate protection)
  *   npm run sim -- health        # 2 devices go silent -> health check opens maintenance tasks
  *   npm run sim -- recover       # the 2 silent devices come back -> tasks close automatically
+ *   npm run sim -- webhook       # native vendor events to /ingest/{format}, HMAC-signed when SN_WEBHOOK_SECRET is set
  *
  * The script asks for the password. It does not store it. You can also set $env:SN_PASSWORD.
  */
-import { randomUUID } from 'node:crypto'
+import { randomUUID, createHmac } from 'node:crypto'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 
@@ -114,6 +115,32 @@ async function health(auth) {
     console.log(`  Tasks created     ${c.red(r.tasks_created.join(', ') || 'none')}`)
 }
 
+/** Native vendor events through the adapters, signed like a real webhook sender (X-Sentinel-Signature). */
+async function webhook(auth) {
+    const secret = (process.env.SN_WEBHOOK_SECRET || '').trim()
+    const events = [
+        ['access-control', [{ event_id: randomUUID(), door_id: DEVICES.hqExec, event_type: 'ACCESS_DENIED', credential_id: 'B-7781', occurred_at: utc(90) },
+                            { event_id: randomUUID(), door_id: DEVICES.hqExec, event_type: 'DOOR_FORCED_OPEN', occurred_at: utc(20) }]],
+        ['vms', [{ event_id: randomUUID(), camera_id: DEVICES.hqGarageCam, analytic: 'INTRUSION', confidence: 0.91, timestamp: utc(10) }]],
+        ['contact-id', [{ account: 'IDS-DC', zone: '0201', event: '1137', timestamp: utc(5) }]],
+    ]
+    console.log(c.cyan(`\n▶ Webhook events (${secret ? 'HMAC-SHA256 signed' : c.yellow('unsigned: set SN_WEBHOOK_SECRET to sign')})`))
+    for (const [format, batch] of events) {
+        const body = JSON.stringify(batch)
+        const ts = String(Math.floor(Date.now() / 1000))
+        const headers = { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: auth }
+        if (secret) {
+            headers['X-Sentinel-Timestamp'] = ts
+            headers['X-Sentinel-Signature'] = 'sha256=' + createHmac('sha256', secret).update(`${ts}.${body}`).digest('hex')
+        }
+        const res = await fetch(process.env.SN_INSTANCE.replace(/\/$/, '') + BASE + '/ingest/' + format, { method: 'POST', headers, body })
+        const json = await res.json().catch(() => ({}))
+        const r = json.result || json
+        const line = res.ok ? `received ${r.summary.received}, incidents created ${r.summary.incidents_created}, updated ${r.summary.incidents_updated}` : (r.error?.message || r.error || '')
+        console.log(`  ${format.padEnd(15)} HTTP ${res.status}  ${res.ok ? c.green(line) : c.red(line)}`)
+    }
+}
+
 async function recover(auth) {
     console.log(c.cyan(`\n▶ Silent devices come back: ${SILENT.join(', ')}`))
     const hb = await post('/heartbeats', SILENT.map((d) => ({ device_id: d })), auth)
@@ -175,6 +202,7 @@ async function main() {
 
     if (name === 'health') { await health(auth); return }
     if (name === 'recover') { await recover(auth); return }
+    if (name === 'webhook') { await webhook(auth); return }
     if (name === 'replay') {
         if (!existsSync(LAST_BATCH_FILE)) throw new Error('No previous batch. Run another scenario first.')
         summaries.push(await send(JSON.parse(readFileSync(LAST_BATCH_FILE, 'utf8')), auth, 'Replay last batch'))
@@ -188,7 +216,7 @@ async function main() {
     } else if (scenarios[name]) {
         summaries.push(await send(scenarios[name](), auth, name))
     } else {
-        throw new Error(`Unknown scenario "${name}". Use: demo, noise, attack, dock, replay, health, recover`)
+        throw new Error(`Unknown scenario "${name}". Use: demo, noise, attack, dock, replay, health, recover, webhook`)
     }
 
     const t = total(summaries)

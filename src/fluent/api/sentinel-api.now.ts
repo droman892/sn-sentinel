@@ -4,6 +4,7 @@ import { postAlarms, postNativeEvents } from '../../server/api/alarm-api'
 import { postHeartbeats, postHealthCheck } from '../../server/api/health-api'
 import { getDashboard } from '../../server/api/dashboard-api'
 import { postDemoReset, postDemoHistory, postDemoOutage } from '../../server/api/demo-api'
+import { postStep } from '../../server/api/playbook-api'
 
 // Base path: /api/x_2362746_sentinel/v1/sentinel
 export const sentinelApi = RestApi({
@@ -86,6 +87,15 @@ export const sentinelApi = RestApi({
             version: 1,
             script: postDemoOutage,
             shortDescription: 'Admin or integration. Simulates devices that stopped sending heartbeats, then runs the health check.',
+        },
+        {
+            $id: Now.ID['sentinel_api_post_step'],
+            name: 'Update a playbook step',
+            path: '/incidents/{incident}/steps/{step}',
+            method: 'POST',
+            version: 1,
+            script: postStep,
+            shortDescription: 'Operator. Body { action: done | skipped | pending, note }. A note is required to skip. Updates progress and work notes.',
         },
     ],
 })

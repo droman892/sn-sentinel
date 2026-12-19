@@ -1,0 +1,11 @@
+[
+    { "name": "1134 = new entry/exit (forced door) burglary", "input": { "account": "IDS-HOU", "zone": "0201", "event": "1134", "timestamp": "2026-12-18 03:12:44" },
+      "expect": { "ok": true, "alarm": { "external_event_id": "CID-IDS-HOU-0201-1134-2026-12-18 03:12:44", "device_id": "IDS-HOU-0201", "alarm_type": "door_forced", "severity": 1, "source": "adapter:contact-id" } } },
+    { "name": "1137 = tamper", "input": { "account": "IDS-DC", "zone": "0201", "event": "1137", "sequence": 42 }, "expect": { "ok": true, "alarm": { "external_event_id": "CID-IDS-DC-0201-1137-42", "alarm_type": "tamper", "severity": 2 } } },
+    { "name": "1350 = communication trouble", "input": { "account": "IDS-DC", "zone": "0001", "event": "1350", "sequence": 1 }, "expect": { "ok": true, "alarm": { "alarm_type": "device_offline" } } },
+    { "name": "separators in the event code are ignored", "input": { "account": "A", "zone": "1", "event": "1-130", "sequence": 2 }, "expect": { "ok": true, "alarm": { "alarm_type": "motion" } } },
+    { "name": "3xxx restore is not an alarm", "input": { "account": "A", "zone": "1", "event": "3134" }, "expect": { "ok": false, "message": "Qualifier 3" } },
+    { "name": "unknown code", "input": { "account": "A", "zone": "1", "event": "1999" }, "expect": { "ok": false, "message": "Unsupported Contact ID code 999" } },
+    { "name": "wrong length", "input": { "account": "A", "zone": "1", "event": "134" }, "expect": { "ok": false, "message": "4 digits" } },
+    { "name": "no zone", "input": { "account": "A", "event": "1134" }, "expect": { "ok": false, "message": "account and zone are required" } }
+]

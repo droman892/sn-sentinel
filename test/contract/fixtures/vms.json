@@ -1,0 +1,10 @@
+[
+    { "name": "intrusion analytic (Milestone/Avigilon style)", "input": { "event_id": "v-1", "camera_id": "VMS-SFO-0101", "analytic": "INTRUSION", "confidence": 0.93, "timestamp": "2026-12-18 23:01:00" },
+      "expect": { "ok": true, "alarm": { "external_event_id": "VMS-v-1", "device_id": "VMS-SFO-0101", "alarm_type": "motion", "severity": 2, "event_time": "2026-12-18 23:01:00", "source": "adapter:vms" } } },
+    { "name": "camera tamper", "input": { "id": "v-2", "device_id": "VMS-SCL-0102", "analytic": "camera_tamper" }, "expect": { "ok": true, "alarm": { "alarm_type": "tamper", "severity": 2 } } },
+    { "name": "video loss means the camera is offline", "input": { "event_id": "v-3", "camera_id": "C", "analytic": "VIDEO_LOSS" }, "expect": { "ok": true, "alarm": { "alarm_type": "device_offline", "severity": 2 } } },
+    { "name": "plain motion", "input": { "event_id": "v-4", "camera_id": "C", "analytic": "MOTION", "confidence": 0.6 }, "expect": { "ok": true, "alarm": { "alarm_type": "motion", "severity": 4 } } },
+    { "name": "low confidence is dropped as noise", "input": { "event_id": "v-5", "camera_id": "C", "analytic": "MOTION", "confidence": 0.59 }, "expect": { "ok": false, "message": "below 0.6" } },
+    { "name": "unknown analytic", "input": { "event_id": "v-6", "camera_id": "C", "analytic": "FACE_MATCH" }, "expect": { "ok": false, "message": "Unsupported VMS analytic" } },
+    { "name": "no camera", "input": { "event_id": "v-7", "analytic": "MOTION" }, "expect": { "ok": false, "message": "camera_id is required" } }
+]

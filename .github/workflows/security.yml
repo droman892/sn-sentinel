@@ -1,0 +1,57 @@
+name: Secret Scan
+
+# Two independent checks that no secret reaches the public repository:
+#   1. gitleaks over the FULL git history (catches a secret that was committed and later deleted)
+#   2. the project's own scanner (scripts/check-secrets.mjs) with ServiceNow-specific rules
+# Runs on every push and pull request, and weekly (new gitleaks rules can find old secrets).
+# GitHub secret scanning + push protection are also enabled on the repository (docs/SECURITY.md).
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: gitleaks (full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks version
+
+      - name: Scan every commit
+        run: ./gitleaks git --config .gitleaks.toml --redact --verbose --report-format sarif --report-path gitleaks.sarif .
+
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-report
+          path: gitleaks.sarif
+          retention-days: 7
+
+  project-scanner:
+    name: Project secret scanner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/check-secrets.mjs

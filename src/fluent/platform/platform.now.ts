@@ -36,6 +36,25 @@ Property({
     description: 'A device that sends this many alarms in 10 minutes is "flapping": its alarms are suppressed and one maintenance task opens.',
     roles: { read: ['x_2362746_sentinel.operator'], write: ['x_2362746_sentinel.admin'] },
 })
+// Webhook signatures for POST /ingest/{format}. The SECRET is not defined here on purpose: it must never be in
+// source control. An admin creates x_2362746_sentinel.webhook.secret on each instance (docs/WEBHOOK-SECURITY.md).
+Property({
+    $id: Now.ID['prop_webhook_mode'],
+    name: 'x_2362746_sentinel.webhook.signature_mode',
+    type: 'choicelist',
+    choices: ['off', 'optional', 'required'],
+    value: 'optional',
+    description: 'HMAC-SHA256 signatures on POST /ingest/{format}. off = no check; optional = check when signed; required = every request must be signed and fresh.',
+    roles: { read: ['x_2362746_sentinel.admin'], write: ['x_2362746_sentinel.admin'] },
+})
+Property({
+    $id: Now.ID['prop_webhook_window'],
+    name: 'x_2362746_sentinel.webhook.replay_window_seconds',
+    type: 'integer',
+    value: 300,
+    description: 'Webhook replay window: requests whose X-Sentinel-Timestamp is older or newer than this are refused.',
+    roles: { read: ['x_2362746_sentinel.admin'], write: ['x_2362746_sentinel.admin'] },
+})
 Property({
     $id: Now.ID['prop_ai_endpoint'],
     name: 'x_2362746_sentinel.ai.endpoint',

@@ -1,0 +1,36 @@
+# gitleaks configuration: the default rule set plus ServiceNow-specific rules.
+title = "SN Sentinel gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "servicenow-basic-auth-url"
+description = "ServiceNow instance URL with embedded credentials"
+regex = '''https?://[^\s:/@'"]+:[^\s@/'"]{4,}@[a-z0-9-]+\.service-now\.com'''
+keywords = ["service-now.com"]
+
+[[rules]]
+id = "servicenow-password-env"
+description = "ServiceNow password assigned in a script or env file"
+regex = '''(?i)\b(SN_PASSWORD|SN_SDK_USER_PWD|SN_WEBHOOK_SECRET)\s*[=:]\s*['"]?[^'"\s$<{]{6,}'''
+keywords = ["sn_password", "sn_sdk_user_pwd", "sn_webhook_secret"]
+
+[[rules]]
+id = "servicenow-session-cookie"
+description = "ServiceNow session cookie value"
+regex = '''\b(glide_user_activity|glide_session_store|JSESSIONID)=[A-Za-z0-9%._-]{16,}'''
+keywords = ["glide_session_store", "glide_user_activity", "jsessionid"]
+
+[allowlist]
+description = "Known non-secrets. Every entry is narrow and explained."
+paths = ['''package-lock\.json''']
+regexTarget = "line"
+regexes = [
+    # a reviewed placeholder, marked in the code
+    '''secret-scan:\s*allow''',
+    # ServiceNow SDK record identifiers (sys_id = 32 hex chars) in src/fluent/generated/keys.ts; public metadata, not credentials
+    '''^\s*document_key:\s*'[0-9a-f]{32}',?\s*$''',
+    # docs that read a password interactively (no value in the file)
+    '''=\s*Read-Host\b''',
+]

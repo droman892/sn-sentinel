@@ -9,3 +9,11 @@ target/
 scripts/.last-batch.json
 test-results.xml
 atf-results.xml
+lcov.info
+coverage/
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx

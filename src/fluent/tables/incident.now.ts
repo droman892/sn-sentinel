@@ -9,6 +9,8 @@ export const x_2362746_sentinel_incident = Table({
     extends: 'task',
     allowWebServiceAccess: true,
     actions: { read: true, create: true, update: true, delete: true },
+    // Audited: every field change on a security incident is in the history (and SLA timing needs it).
+    audit: true,
     autoNumber: { prefix: 'SSI', number: 1000, numberOfDigits: 7 },
     schema: {
         site: ReferenceColumn({ label: 'Site', referenceTable: 'x_2362746_sentinel_site' }),
@@ -35,5 +37,9 @@ export const x_2362746_sentinel_incident = Table({
         coordinated: BooleanColumn({ label: 'Coordinated Intrusion', default: false, readOnly: true }),
         summary: MultiLineTextColumn({ label: 'Incident Summary', maxLength: 4000, readOnly: true }),
         priority_reason: StringColumn({ label: 'Priority Reason', maxLength: 255, readOnly: true }),
+        playbook: ReferenceColumn({ label: 'Response Playbook', referenceTable: 'x_2362746_sentinel_playbook', readOnly: true }),
+        steps_total: IntegerColumn({ label: 'Playbook Steps', default: '0', readOnly: true }),
+        steps_done: IntegerColumn({ label: 'Steps Completed', default: '0', readOnly: true }),
+        acknowledged_at: DateTimeColumn({ label: 'Acknowledged At', readOnly: true }),
     },
 })

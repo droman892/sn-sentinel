@@ -22,16 +22,20 @@ flowchart LR
 
 | Workflow | Runs on | Needs instance? | Steps |
 |----------|---------|-----------------|-------|
-| **CI** (`.github/workflows/ci.yml`) | every push and pull request | No | `npm ci` → unit tests (JUnit report) → `now-sdk build` → upload the build package |
-| **Deploy and ATF** (`.github/workflows/deploy.yml`) | push to `main`, manual, weekdays 09:17 UTC | Yes | unit tests → build → wake PDI → `now-sdk install` → ATF suite via the CI/CD API (JUnit report + summary). **Skipped with a notice** until the instance secrets are set. |
+| **CI** (`.github/workflows/ci.yml`) | every push and pull request | No | `npm ci` → secret scan → unit + contract tests (JUnit report) → coverage gates (summary + lcov artifact) → `now-sdk build` → upload the build package |
+| **Deploy and ATF** (`.github/workflows/deploy.yml`) | push to `main`, manual, weekdays 09:17 UTC | Yes | unit tests → build → wake PDI → `now-sdk install` → ATF suite via the CI/CD API (JUnit report + summary) → post-deploy smoke test. **Skipped with a notice** until the instance secrets are set. |
+| **Secret Scan** (`.github/workflows/security.yml`) | every push and pull request, weekly | No | gitleaks over the full history (`.gitleaks.toml`) + `scripts/check-secrets.mjs` |
+| **Release** (`.github/workflows/release.yml`) | tag `vX.Y.Z` | No | tag = `package.json` version → secret scan → tests + coverage gates → build → GitHub Release (zip, checksum, lcov, changelog notes). See [RELEASING.md](RELEASING.md). |
 
 ## Tests
 
 | Layer | Where | Command | What it proves |
 |-------|-------|---------|----------------|
-| Unit (141 tests) | Node.js, no instance | `npm test` | Correlation rules, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, LLM prompt/parse, CMDB mapping, health rules, real-time watcher, sample history, dashboard helpers |
+| Unit + contract (235 tests) | Node.js, no instance | `npm test` | Correlation rules, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, WCAG contrast, secret scanner, LLM prompt/parse, CMDB mapping, health rules, real-time watcher, sample history; vendor payload fixtures; client ↔ `/dashboard` schema |
+| Coverage gate | Node.js | `npm run test:coverage` | Lines ≥ 90 %, functions ≥ 85 %, branches ≥ 80 % on the pure modules (currently 98.7 % lines) |
 | Build | Node.js | `npm run build` | TypeScript type check, Fluent metadata validation, React bundle |
-| ATF (7 tests, 54 checks) | On the instance | `npm run test:atf` | Correlation end to end, advanced correlation (coordinated, escalation, schedules, windows, flapping, merge, async), device health, integrations + CMDB, REST validation, 403 without a role, operator ACLs |
+| ATF (9 tests, 73 checks) | On the instance | `npm run test:atf` | Correlation end to end, advanced correlation (coordinated, escalation, schedules, windows, flapping, merge, async), device health, integrations + CMDB, REST validation, 403 without a role, operator ACLs, response playbooks, webhook signatures |
+| Post-deploy smoke (9 checks) | Live instance over HTTP | `npm run test:smoke` | Real auth, ACLs and routing; live `/dashboard` against the client JSON schema; unsigned / signed / wrong-key / stale webhooks; read-only |
 
 ATF tests run as dedicated test users with the app's roles, and ATF rolls back every record they create.
 
@@ -48,6 +52,7 @@ GitHub → **Settings → Secrets and variables → Actions → New repository s
 | `SN_PASSWORD` | yes | That user's password |
 | `SLACK_WEBHOOK_URL` | no | Slack incoming webhook → a message for every Deploy/ATF result and every CI failure |
 | `TEAMS_WEBHOOK_URL` | no | Microsoft Teams incoming webhook (same messages) |
+| `SN_WEBHOOK_SECRET` | no | Same value as the instance property `x_2362746_sentinel.webhook.secret`; enables the signed-webhook smoke checks |
 
 ### 2. Environment (optional approval gate)
 

@@ -3,6 +3,7 @@ import { ingestAlarm, IngestResult, AlarmPayload } from '../correlation/engine.t
 import { adapt, FORMATS } from '../integrations/adapters.ts'
 import { RestRequest, RestResponse, queryParam } from './types.ts'
 import { logIngest } from './ingest-log.ts'
+import { checkWebhookSignature } from '../security/webhook.ts'
 
 export const MAX_BATCH = 200
 
@@ -10,10 +11,22 @@ function isAuthorized(): boolean {
     return gs.hasRole('x_2362746_sentinel.integration') || gs.hasRole('x_2362746_sentinel.admin')
 }
 
-function parseBatch(request: RestRequest, response: RestResponse): unknown[] | null {
+/**
+ * The request body as a string. On the instance, request.body.dataString is a stream that can be read
+ * only ONCE, so every handler reads it here exactly once and passes the string on.
+ */
+export function rawBody(request: RestRequest): string {
+    try {
+        return request.body ? String(request.body.dataString || '') : ''
+    } catch (e) {
+        return ''
+    }
+}
+
+function parseBatch(raw: string, response: RestResponse): unknown[] | null {
     let body: unknown
     try {
-        body = JSON.parse(request.body.dataString)
+        body = JSON.parse(raw)
     } catch (e) {
         response.setStatus(400)
         response.setBody({ error: 'Body must be valid JSON.' })
@@ -74,7 +87,7 @@ export function postAlarms(request: RestRequest, response: RestResponse) {
         response.setBody({ error: 'Requires role x_2362746_sentinel.integration' })
         return
     }
-    const items = parseBatch(request, response)
+    const items = parseBatch(rawBody(request), response)
     if (!items) { logIngest('/alarms', 'sync', 400, { rejected: 1 }, started); return }
     process('/alarms', items as AlarmPayload[], queryParam(request, 'mode') === 'async', response, started)
 }
@@ -83,6 +96,7 @@ export function postAlarms(request: RestRequest, response: RestResponse) {
  * POST /api/x_2362746_sentinel/v1/sentinel/ingest/{format}
  * Native events from a security system: format = access-control | vms | contact-id.
  * Each event is converted by an adapter, then correlated like a normal alarm.
+ * Machine-to-machine webhook: the HMAC signature policy (x_2362746_sentinel.webhook.signature_mode) applies here.
  */
 export function postNativeEvents(request: RestRequest, response: RestResponse) {
     const started = new Date().getTime()
@@ -97,7 +111,16 @@ export function postNativeEvents(request: RestRequest, response: RestResponse) {
         response.setBody({ error: 'Unknown format "' + format + '". Use one of: ' + FORMATS.join(', ') })
         return
     }
-    const items = parseBatch(request, response)
+    // Webhook signature (HMAC-SHA256 + replay window) over the exact raw body, before it is parsed.
+    const raw = rawBody(request)
+    const sig = checkWebhookSignature(request, raw)
+    if (!sig.ok) {
+        response.setStatus(401)
+        response.setBody({ error: 'Webhook signature check failed: ' + sig.reason + '.' })
+        logIngest('/ingest/' + format, 'sync', 401, { rejected: 1 }, started)
+        return
+    }
+    const items = parseBatch(raw, response)
     if (!items) { logIngest('/ingest/' + format, 'sync', 400, { rejected: 1 }, started); return }
     const mapped = items.map((n) => {
         const a = adapt(format, n)

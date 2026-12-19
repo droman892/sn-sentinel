@@ -35,7 +35,7 @@ export const apiTest = Test({
 export const authTest = Test({
     $id: Now.ID['atf_api_auth'],
     name: 'SN Sentinel - API refuses users without a role',
-    description: 'As a test user with no SN Sentinel role, calls all 6 REST handlers and asserts each returns 403 (negative side of the role checks).',
+    description: 'As a test user with no SN Sentinel role, calls all 9 REST handlers and asserts each returns 403 (negative side of the role checks).',
     failOnServerError: true,
 }, (atf) => {
     atf.server.createUser({ $id: Now.ID['atf_auth_user'], firstName: 'ATF', lastName: 'No Role' })
@@ -74,9 +74,29 @@ export const integrationsTest = Test({
     atf.server.runServerSideScript({ $id: Now.ID['atf_integrations_script'], jasmineVersion: '3.1', script: Now.include('./scripts/integrations.atf.js') })
 })
 
+export const playbooksTest = Test({
+    $id: Now.ID['atf_playbooks'],
+    name: 'SN Sentinel - Response playbooks',
+    description: 'As an app admin: a new incident gets its playbook steps (lowest order wins; numbering and blank lines removed); completing a step stamps the user and time, sets Acknowledged At and writes a work note; skipping needs a note; unknown actions, foreign steps and closed incidents are refused (400/404/409); reopening clears the stamp; types with no playbook get no steps.',
+    failOnServerError: true,
+}, (atf) => {
+    atf.server.createUser({ $id: Now.ID['atf_playbooks_user'], firstName: 'ATF', lastName: 'Sentinel Admin', roles: [adminRole] })
+    atf.server.runServerSideScript({ $id: Now.ID['atf_playbooks_script'], jasmineVersion: '3.1', script: Now.include('./scripts/playbooks.atf.js') })
+})
+
+export const webhookTest = Test({
+    $id: Now.ID['atf_webhook'],
+    name: 'SN Sentinel - Webhook signatures',
+    description: 'As an app admin, with a random per-run signing key: in required mode a fresh valid HMAC-SHA256 signature passes; missing, wrong-key, changed-body and stale (replay) requests return 401 and are logged; optional mode accepts unsigned requests but still refuses bad signatures; off mode skips the check.',
+    failOnServerError: true,
+}, (atf) => {
+    atf.server.createUser({ $id: Now.ID['atf_webhook_user'], firstName: 'ATF', lastName: 'Sentinel Admin', roles: [adminRole] })
+    atf.server.runServerSideScript({ $id: Now.ID['atf_webhook_script'], jasmineVersion: '3.1', script: Now.include('./scripts/webhook.atf.js') })
+})
+
 export const sentinelSuite = TestSuite({
     $id: Now.ID['atf_suite'],
     name: 'SN Sentinel - Full regression',
     description: 'All SN Sentinel ATF tests. CI runs this suite after every deploy to the instance.',
-    tests: [correlationTest, advancedTest, healthTest, integrationsTest, apiTest, authTest, aclTest],
+    tests: [correlationTest, advancedTest, healthTest, integrationsTest, apiTest, authTest, aclTest, playbooksTest, webhookTest],
 })

@@ -50,7 +50,9 @@ export default function RecentAlarms({ rows }: { rows: AlarmRow[] }) {
             {visible.length === 0 && <div className="empty">No alarms match these filters.</div>}
             <ul className="feed">
                 {visible.map((r) => (
-                    <li key={r.sys_id} onClick={() => window.open(recordUrl('x_2362746_sentinel_alarm', r.sys_id), '_blank')}>
+                    <li key={r.sys_id} tabIndex={0} role="link" aria-label={`${r.number} ${r.type} at ${r.site}, ${r.state}. Press Enter to open in ServiceNow.`}
+                        onKeyDown={(e) => { if (e.key === 'Enter') window.open(recordUrl('x_2362746_sentinel_alarm', r.sys_id), '_blank') }}
+                        onClick={() => window.open(recordUrl('x_2362746_sentinel_alarm', r.sys_id), '_blank')}>
                         <span className={`chip chip-${r.state}`} title={REASON_LABEL[r.suppression_reason] || ''}>{STATE_LABEL[r.state] || r.state}</span>
                         <div className="feed-main">
                             <div><b>{r.type}</b> <span className="muted">· {r.device || 'Unknown Device'}</span></div>

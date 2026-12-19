@@ -1,7 +1,7 @@
 {
     "name": "sn-sentinel",
-    "version": "0.0.1",
-    "description": "",
+    "version": "1.0.0",
+    "description": "Physical security alarm correlation, response playbooks and device health on ServiceNow (ServiceNow SDK, TypeScript, React).",
     "license": "UNLICENSED",
     "imports": {
         "#now:*": "./@types/servicenow/fluent/*/index.js"
@@ -15,10 +15,16 @@
         "sim": "node scripts/simulator.mjs",
         "sim:win": "powershell -ExecutionPolicy Bypass -File scripts/run-sim.ps1",
         "sim:test-login": "powershell -ExecutionPolicy Bypass -File scripts/run-sim.ps1 -TestLogin",
-        "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-reporter=spec \"test/unit/*.test.mts\"",
-        "test:ci": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results.xml \"test/unit/*.test.mts\"",
+        "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-reporter=spec \"test/unit/*.test.mts\" \"test/contract/*.test.mts\"",
+        "test:ci": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results.xml \"test/unit/*.test.mts\" \"test/contract/*.test.mts\"",
         "test:atf": "node scripts/run-atf.mjs",
-        "test:load": "node scripts/load-test.mjs"
+        "test:load": "node scripts/load-test.mjs",
+        "test:contract": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-reporter=spec \"test/contract/*.test.mts\"",
+        "test:coverage": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-exclude=\"test/**\" --test-coverage-lines=90 --test-coverage-functions=85 --test-coverage-branches=80 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info \"test/unit/*.test.mts\" \"test/contract/*.test.mts\"",
+        "test:smoke": "node scripts/smoke.mjs",
+        "secrets:check": "node scripts/check-secrets.mjs",
+        "release:notes": "node scripts/release-notes.mjs",
+        "prepare": "git config core.hooksPath .githooks || exit 0"
     },
     "devDependencies": {
         "@servicenow/sdk": "4.15.0",
@@ -31,5 +37,9 @@
     "dependencies": {
         "react": "19.x",
         "react-dom": "19.x"
+    },
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/droman892/sn-sentinel.git"
     }
 }

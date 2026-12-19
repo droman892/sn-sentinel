@@ -41,6 +41,14 @@ Click the ▸ arrow on the Coordinated row → read the 3-line summary (what hap
 
 Point at the KPI tile: **noise reduction ~90%** — hundreds of alarms, a few dozen incidents.
 
+## 2:45 — Response playbook (45 seconds)
+
+* In **Open Security Incidents**, point at the amber **0/5** pill: *"Nobody has acknowledged this one yet."*
+* Expand the coordinated intrusion (▸). *"Every incident gets its SOP as a checklist."* Tick step 1. The pill becomes **1/6**, and **Avg. Time to Acknowledge** updates.
+* Click **Skip…** on a step: *"Skipping needs a reason, because an auditor will ask."*
+* Open the incident in ServiceNow: the **Response Steps** related list shows who did each step and when; the work notes have the audit trail.
+* *"The SOC lead edits the SOP as a record. No developer, no deployment."*
+
 ## 3:00 — Rules are configuration (30 seconds)
 
 Switch to the **Correlation Rules** tab. Open "Invalid badge", then **Coordinated Rules**, then **Maintenance Windows**.
@@ -58,6 +66,11 @@ Click **5. Devices recover**.
 > "The devices are back. They go green, and their tasks close automatically with a work note. Nobody has to chase them."
 
 ## 4:15 — How it is built (45 seconds)
+
+* *"Vendor webhooks are signed with HMAC-SHA256 and a replay window; a changed body or an old request gets a 401."* (Optional: `npm run sim:win -- webhook`.)
+* *"Six test layers. The live smoke test found a platform bug on the first deploy that no mock test could see."*
+* Theme toggle (top right): Dark → Light. *"Both themes pass WCAG AA contrast in CI."*
+
 
 > "It is a scoped app built entirely with the ServiceNow SDK: Fluent for the metadata, TypeScript modules for the logic, React for this dashboard — updated in real time through the platform's record watcher. One command builds and deploys it; 141 unit tests and an ATF suite run in GitHub Actions. Some choices:
 > - The ingestion is **idempotent** — the same event ID is processed once, so integrations can retry safely.

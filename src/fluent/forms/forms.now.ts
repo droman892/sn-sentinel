@@ -69,6 +69,10 @@ Form({
             ],
         },
         {
+            caption: 'Response',
+            content: [{ layout: 'two-column', leftElements: [{ field: 'playbook', type: 'table_field' }, { field: 'acknowledged_at', type: 'table_field' }], rightElements: [{ field: 'steps_done', type: 'table_field' }, { field: 'steps_total', type: 'table_field' }] }],
+        },
+        {
             caption: 'Correlation',
             content: [{ layout: 'two-column', leftElements: [{ field: 'alarm_count', type: 'table_field' }, { field: 'first_alarm_time', type: 'table_field' }, { field: 'last_alarm_time', type: 'table_field' }, { field: 'priority_reason', type: 'table_field' }], rightElements: [{ field: 'correlation_rule', type: 'table_field' }, { field: 'coordinated', type: 'table_field' }, { field: 'combo_rule', type: 'table_field' }, { field: 'parent', type: 'table_field' }, { field: 'correlation_key', type: 'table_field' }] }],
         },

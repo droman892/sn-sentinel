@@ -109,6 +109,38 @@ declare global {
                         table: 'sys_security_acl'
                         id: '3ea71d840f914f559fdc3ad6bbdd6553'
                     }
+                    acl_playbook_create: {
+                        table: 'sys_security_acl'
+                        id: '085ad0be79204058a943149d50fb4755'
+                    }
+                    acl_playbook_delete: {
+                        table: 'sys_security_acl'
+                        id: '2f3c76b68f2c4e00b5dd7f015feb5d6a'
+                    }
+                    acl_playbook_read: {
+                        table: 'sys_security_acl'
+                        id: '232ec43c91ed4f0baa3befd8b2b950d6'
+                    }
+                    acl_playbook_write: {
+                        table: 'sys_security_acl'
+                        id: '6e6bb80e287547ad85e012c23d00521b'
+                    }
+                    acl_rstep_create: {
+                        table: 'sys_security_acl'
+                        id: 'a41de530969a45ecbd0abac2da65a81e'
+                    }
+                    acl_rstep_delete: {
+                        table: 'sys_security_acl'
+                        id: '151d6d8a03f3422f917878c2e859fb10'
+                    }
+                    acl_rstep_read: {
+                        table: 'sys_security_acl'
+                        id: 'b834c044a35d446c8c470518f626ffbd'
+                    }
+                    acl_rstep_write: {
+                        table: 'sys_security_acl'
+                        id: '8ce8e397fd784ac1ab6cc4271026b7aa'
+                    }
                     acl_rule_create: {
                         table: 'sys_security_acl'
                         id: 'b4560cdc5a35412f8cc410c4ca9e5fa0'
@@ -237,13 +269,41 @@ declare global {
                         table: 'sys_atf_step'
                         id: 'd887c69057b940a9aae578af1e4deb40'
                     }
+                    atf_playbooks: {
+                        table: 'sys_atf_test'
+                        id: 'fd6bba29f57f44978443d1510bd1ccb3'
+                    }
+                    atf_playbooks_script: {
+                        table: 'sys_atf_step'
+                        id: 'e7c53cf5312742afa978a4e28e5c82e2'
+                    }
+                    atf_playbooks_user: {
+                        table: 'sys_atf_step'
+                        id: '9f92ea3fa65f4940a723511583d00b6e'
+                    }
                     atf_suite: {
                         table: 'sys_atf_test_suite'
                         id: 'ba9f77b3c4414bb68228e39adcb6243e'
                     }
+                    atf_webhook: {
+                        table: 'sys_atf_test'
+                        id: '4e90ed348ce64f91a28e78858944d14f'
+                    }
+                    atf_webhook_script: {
+                        table: 'sys_atf_step'
+                        id: '0c70c4c2d7784e97a2e3da49c685ccf0'
+                    }
+                    atf_webhook_user: {
+                        table: 'sys_atf_step'
+                        id: '865e72005200470b9f5ded5d1c291892'
+                    }
                     bom_json: {
                         table: 'sys_module'
                         id: 'c73d2aa407524954bf9c7c31463d094a'
+                    }
+                    br_attach_playbook: {
+                        table: 'sys_script'
+                        id: '1b3e112122634d6dbaf7e23ea4ff1260'
                     }
                     br_close_incident_alarms: {
                         table: 'sys_script'
@@ -252,6 +312,14 @@ declare global {
                     br_device_cmdb: {
                         table: 'sys_script'
                         id: '92ec3de6828b46c082c9588c08dd7bc6'
+                    }
+                    br_rollup_step: {
+                        table: 'sys_script'
+                        id: '30e9eed19b88441a95ac25420000e27f'
+                    }
+                    br_stamp_step: {
+                        table: 'sys_script'
+                        id: 'ebd47815bc284b7e96e13ef9bddcd271'
                     }
                     demo_combo_door_forced_motion: {
                         table: 'x_2362746_sentinel_combo'
@@ -641,6 +709,10 @@ declare global {
                         table: 'sys_app_module'
                         id: '7eef05a7bd8e4ddeb306a0fa5d1d09eb'
                     }
+                    mod_playbooks: {
+                        table: 'sys_app_module'
+                        id: '7fc4574e70604793bc51b9cf963ea4bd'
+                    }
                     mod_rules: {
                         table: 'sys_app_module'
                         id: 'f739d72b86ce43d59bbad13e52b56059'
@@ -661,6 +733,10 @@ declare global {
                         table: 'sys_app_module'
                         id: 'd0c3b7e1ba46424286f59fe4ef568a5b'
                     }
+                    mod_steps_pending: {
+                        table: 'sys_app_module'
+                        id: '98986d1490fe4311b59b418eb9815c34'
+                    }
                     notif_p1: {
                         table: 'sysevent_email_action'
                         id: '071f09a0c93940438db6acf47b2c72b3'
@@ -668,6 +744,34 @@ declare global {
                     package_json: {
                         table: 'sys_module'
                         id: 'ff4cdd178b634a5bbd1b58030c7da76e'
+                    }
+                    pb_coordinated: {
+                        table: 'x_2362746_sentinel_playbook'
+                        id: '1333758703f54ff7a5bf35ace1227db3'
+                    }
+                    pb_device_offline: {
+                        table: 'x_2362746_sentinel_playbook'
+                        id: 'a0900d96cf3b40379d4428bc0acb2cbe'
+                    }
+                    pb_door_forced: {
+                        table: 'x_2362746_sentinel_playbook'
+                        id: '7cf67af911274daa915f3a8fac07f56f'
+                    }
+                    pb_door_held: {
+                        table: 'x_2362746_sentinel_playbook'
+                        id: 'a313ae2b232e4e5fb7465a4cc8556263'
+                    }
+                    pb_invalid_badge: {
+                        table: 'x_2362746_sentinel_playbook'
+                        id: 'bae94732dddd45a39f9d0a439d9bc39c'
+                    }
+                    pb_motion: {
+                        table: 'x_2362746_sentinel_playbook'
+                        id: 'ada7fbc3c0ff47f29dcdb592acd90510'
+                    }
+                    pb_tamper: {
+                        table: 'x_2362746_sentinel_playbook'
+                        id: '5c019f898e5c4e2ba0dd3b3e2fd59a78'
                     }
                     prop_ai_endpoint: {
                         table: 'sys_properties'
@@ -684,6 +788,14 @@ declare global {
                     prop_flap_limit: {
                         table: 'sys_properties'
                         id: 'fe5a53ddbc454d65873ac1d1d245f20b'
+                    }
+                    prop_webhook_mode: {
+                        table: 'sys_properties'
+                        id: 'c990469050754dd0854339e3bd342393'
+                    }
+                    prop_webhook_window: {
+                        table: 'sys_properties'
+                        id: '59e6de6897004db485d695fbd234f4ee'
                     }
                     rl_device: {
                         table: 'sys_ui_related_list'
@@ -708,6 +820,10 @@ declare global {
                     rl_incident_children: {
                         table: 'sys_ui_related_list_entry'
                         id: '1fa3503e501a4e929399ec28edcf1438'
+                    }
+                    rl_incident_steps: {
+                        table: 'sys_ui_related_list_entry'
+                        id: '24c0d159106a4c7aa355ce877e528415'
                     }
                     rl_site: {
                         table: 'sys_ui_related_list'
@@ -765,6 +881,10 @@ declare global {
                         table: 'sys_ws_operation'
                         id: '7fc493e6a8bf4b3bb7d309ddb67ec3a7'
                     }
+                    sentinel_api_post_step: {
+                        table: 'sys_ws_operation'
+                        id: '49045ae3862f4dbbb29123c0846c95fa'
+                    }
                     sentinel_api_v1: {
                         table: 'sys_ws_version'
                         id: '71c952685e7a4bceb922d23d46d2bf71'
@@ -817,6 +937,10 @@ declare global {
                         table: 'sys_module'
                         id: '90522d65a19a49cdaa4b43c703b719db'
                     }
+                    'src_server_api_playbook-api_ts': {
+                        table: 'sys_module'
+                        id: '9db2659b62e547e8beff9a84b4ee9ac2'
+                    }
                     src_server_api_types_ts: {
                         table: 'sys_module'
                         id: '8c299fad66ec4b18ba3867a9bd3df40b'
@@ -864,6 +988,22 @@ declare global {
                     src_server_integrations_adapters_ts: {
                         table: 'sys_module'
                         id: '5010da3190f146babbea9ea4417c4057'
+                    }
+                    src_server_playbooks_playbooks_ts: {
+                        table: 'sys_module'
+                        id: '3b9600f112df4ed08a448916dbe02aae'
+                    }
+                    src_server_playbooks_rules_ts: {
+                        table: 'sys_module'
+                        id: 'cc9333f77fc242d38fd470253abf62aa'
+                    }
+                    src_server_security_hmac_ts: {
+                        table: 'sys_module'
+                        id: '619406eb9d4e48e2a5d9ad7057d6bd0b'
+                    }
+                    src_server_security_webhook_ts: {
+                        table: 'sys_module'
+                        id: '60d721f70ef44d1c8627d0714bc0b658'
                     }
                     ua_run_health_check: {
                         table: 'sys_ui_action'
@@ -1102,6 +1242,19 @@ declare global {
                                         }
                                     }
                                     sys_domain: 'global'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '0642ca11ed19490e99d13cf2aa382e11'
+                        key: {
+                            sys_security_acl: '8ce8e397fd784ac1ab6cc4271026b7aa'
+                            sys_user_role: {
+                                id: '2c7572a4578b4727818a44a62911703b'
+                                key: {
+                                    name: 'x_2362746_sentinel.operator'
                                 }
                             }
                         }
@@ -1354,6 +1507,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '0c70b75a2df245e1824f89b33dcafcda'
+                        key: {
+                            name: 'x_2362746_sentinel_incident'
+                            element: 'playbook'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '0c80eb5f257b4d3da973a28913814fa9'
                         key: {
@@ -1411,6 +1573,19 @@ declare global {
                             }
                             element: 'assigned_to'
                             position: '10'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '0e3a09e01f3d4875a4bacc284e69c130'
+                        key: {
+                            sys_security_acl: '085ad0be79204058a943149d50fb4755'
+                            sys_user_role: {
+                                id: '09fee6f946b54d16b7fe451aa981a6eb'
+                                key: {
+                                    name: 'x_2362746_sentinel.admin'
+                                }
+                            }
                         }
                     },
                     {
@@ -1643,6 +1818,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_variable_value'
+                        id: '14184477b4d6432ea114fb4382fc1def'
+                        key: {
+                            document_key: 'e7c53cf5312742afa978a4e28e5c82e2'
+                            variable: '42f2564b73031300440211d8faf6a777'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '14237ef2b2a04ba9b41332ae9ee21677'
                         deleted: true
@@ -1787,6 +1970,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '18a2e02613d54d30ab85681ee5d401f1'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'description'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '1906b8fde4184e4a8bd3872e63eb537b'
                         key: {
@@ -1860,6 +2052,14 @@ declare global {
                         key: {
                             name: 'x_2362746_sentinel_device'
                             element: 'ip_address'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '1a590425c528437aad32a0e2e3f3b347'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'name'
                         }
                     },
                     {
@@ -2051,6 +2251,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '24498d81d2a64589ae313400a7572430'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'order'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '2461635ba56643a1aa570ee5efc5ee11'
                         key: {
@@ -2067,6 +2276,56 @@ declare global {
                             value: 'door_held'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_form_section'
+                        id: '249f85a61c15492992176024cf081dd9'
+                        key: {
+                            sys_ui_form: {
+                                id: '89269ad62da14200803cd525e9435d0d'
+                                key: {
+                                    name: 'x_2362746_sentinel_incident'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            sys_ui_section: {
+                                id: '3a56d011ab9c4d70974e2df297d81a93'
+                                key: {
+                                    name: 'x_2362746_sentinel_incident'
+                                    caption: 'Response'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '24d04409c1a440a8964e9d20d5911690'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'order'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '251d1d0bdc084d53bc0e69e1256a3d56'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'NULL'
                         }
                     },
                     {
@@ -2168,6 +2427,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_variable_value'
+                        id: '27988743864144ca93ce216bc96f7a67'
+                        key: {
+                            document_key: '9f92ea3fa65f4940a723511583d00b6e'
+                            variable: '1778a7480f20101091d0f00c97767e03'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '27d066ded330479f93621991f8700419'
                         key: {
@@ -2201,6 +2468,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '294da926350b48a2a4748d327d02c3f1'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'security_incident'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '29a7c1e73c5b4236997a446e605d406c'
                         key: {
@@ -2220,6 +2496,28 @@ declare global {
                             }
                             element: 'description'
                             position: '17'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '29e9bc5e5ae54f31b4301243c901658b'
+                        key: {
+                            sys_ui_section: {
+                                id: '3a56d011ab9c4d70974e2df297d81a93'
+                                key: {
+                                    name: 'x_2362746_sentinel_incident'
+                                    caption: 'Response'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'playbook'
+                            position: '1'
                         }
                     },
                     {
@@ -2310,6 +2608,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_variable_value'
+                        id: '2bf362fd6b1a4d7aa601ff33f8458f86'
+                        key: {
+                            document_key: '9f92ea3fa65f4940a723511583d00b6e'
+                            variable: '8c07aba5ff6033008d3f5d9ad53bf13b'
+                        }
+                    },
+                    {
                         table: 'sys_user_role'
                         id: '2c7572a4578b4727818a44a62911703b'
                         key: {
@@ -2330,6 +2636,14 @@ declare global {
                         key: {
                             name: 'x_2362746_sentinel_combo'
                             element: 'description'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: '2cf0387fd191436cbc1f08c4e48de101'
+                        key: {
+                            document_key: '865e72005200470b9f5ded5d1c291892'
+                            variable: 'b27b2b29ff6033008d3f5d9ad53bf164'
                         }
                     },
                     {
@@ -2401,6 +2715,25 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '307025e6115840b2a3587136e11d8825'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'state'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '30a5ab7fe9cb4cdf9fb13801ca1b50bb'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'alarm_type'
+                            value: 'invalid_badge'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '313d51a9dd794e2788a8d8db59a583da'
                         key: {
@@ -2416,6 +2749,28 @@ declare global {
                             name: 'x_2362746_sentinel_maint'
                             element: 'offline_since'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '31feb3311f2948498a1742c53cef9795'
+                        key: {
+                            sys_ui_section: {
+                                id: '3a56d011ab9c4d70974e2df297d81a93'
+                                key: {
+                                    name: 'x_2362746_sentinel_incident'
+                                    caption: 'Response'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.end_split'
+                            position: '6'
                         }
                     },
                     {
@@ -2521,6 +2876,14 @@ declare global {
                             name: 'x_2362746_sentinel_incident'
                             element: 'alarm_type'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: '347d1fe8e1174098a80c674307da7fa2'
+                        key: {
+                            document_key: '865e72005200470b9f5ded5d1c291892'
+                            variable: '8c07aba5ff6033008d3f5d9ad53bf13b'
                         }
                     },
                     {
@@ -2748,6 +3111,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_variable_value'
+                        id: '3981dc63dc8b41b7909a1a8d1de021f9'
+                        key: {
+                            document_key: '865e72005200470b9f5ded5d1c291892'
+                            variable: '6f69fc4aff6433008d3f5d9ad53bf18c'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '399ae3016a3c4aea891a7703676258c5'
                         key: {
@@ -2767,6 +3138,21 @@ declare global {
                             }
                             element: '.end_split'
                             position: '13'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_section'
+                        id: '3a56d011ab9c4d70974e2df297d81a93'
+                        key: {
+                            name: 'x_2362746_sentinel_incident'
+                            caption: 'Response'
+                            view: {
+                                id: 'Default view'
+                                key: {
+                                    name: 'NULL'
+                                }
+                            }
+                            sys_domain: 'global'
                         }
                     },
                     {
@@ -2971,12 +3357,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_variable_value'
+                        id: '3e572a89e4d44e43af145e2f0b9690aa'
+                        key: {
+                            document_key: '9f92ea3fa65f4940a723511583d00b6e'
+                            variable: 'ff06ab840f20101091d0f00c97767e6d'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '3eaf7d429a1c41c59843ab499abc84cb'
                         key: {
                             name: 'x_2362746_sentinel_site'
                             element: 'NULL'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: '3ee2c76154d64060b5962cf6d3023511'
+                        key: {
+                            document_key: '9f92ea3fa65f4940a723511583d00b6e'
+                            variable: '1985e0ceff2433008d3f5d9ad53bf1ba'
                         }
                     },
                     {
@@ -3087,6 +3489,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '4282881202be4e8399f1acd0592bb705'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'security_incident'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '42c9bcbb368c49aa90f221bfa4fc8af0'
                         key: {
@@ -3106,6 +3516,28 @@ declare global {
                             }
                             element: 'event_time'
                             position: '4'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: '43463e93d62c4be1aa38b4185a28dd0b'
+                        key: {
+                            sys_ui_section: {
+                                id: '3a56d011ab9c4d70974e2df297d81a93'
+                                key: {
+                                    name: 'x_2362746_sentinel_incident'
+                                    caption: 'Response'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'steps_total'
+                            position: '5'
                         }
                     },
                     {
@@ -3131,6 +3563,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '43583f7c08cc4bc39ed1e6bdaf4e2dbf'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'completed_at'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '435907e9ec1e44f28175b3b742e3f97e'
                         key: {
@@ -3139,6 +3580,14 @@ declare global {
                             value: 'camera'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '43eae0c3ecaf440a9de1b9d02a0544c3'
+                        key: {
+                            name: 'x_2362746_sentinel_incident'
+                            element: 'steps_total'
                         }
                     },
                     {
@@ -3252,6 +3701,17 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: '46e612c00375431b802fa87e14518de2'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'alarm_type'
+                            value: 'device_offline'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '46f790fa76504e7090c16dd20da7828f'
                         key: {
@@ -3282,6 +3742,26 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: '473d80b8d9434ae5b4ea435596ebf240'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'alarm_type'
+                            value: 'motion'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '474722f8b26740e498604148d891fcdd'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'active'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'ua_table_licensing_config'
                         id: '4770d5f4ccb74da588615e77388ebc35'
                         key: {
@@ -3295,6 +3775,14 @@ declare global {
                             name: 'x_2362746_sentinel_incident'
                             element: 'priority_reason'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: '4800cd43aa3d462f8874cea795a73c47'
+                        key: {
+                            document_key: '9f92ea3fa65f4940a723511583d00b6e'
+                            variable: 'b27b2b29ff6033008d3f5d9ad53bf164'
                         }
                     },
                     {
@@ -3494,6 +3982,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: '4d284c9ce26f4f7c8cc304c9b72cddf7'
+                        key: {
+                            sys_security_acl: '6e6bb80e287547ad85e012c23d00521b'
+                            sys_user_role: {
+                                id: '09fee6f946b54d16b7fe451aa981a6eb'
+                                key: {
+                                    name: 'x_2362746_sentinel.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '4d973735df17452e9998f4e87ddb5d01'
                         key: {
@@ -3546,6 +4047,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '4e525e06bb3a400fa647ec34ef509254'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'NULL'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '4eb56b9d1d984cde8a421bd1053921ac'
+                        key: {
+                            sys_security_acl: 'b834c044a35d446c8c470518f626ffbd'
+                            sys_user_role: {
+                                id: '2c7572a4578b4727818a44a62911703b'
+                                key: {
+                                    name: 'x_2362746_sentinel.operator'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '4f440de5bf514abf9471c53aaeedddf3'
                         key: {
@@ -3587,6 +4110,17 @@ declare global {
                             }
                             element: 'support_group'
                             position: '6'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: '4f96f0d1d9bf4d42855623f118a735fc'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'alarm_type'
+                            value: 'door_held'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -3644,6 +4178,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_db_object'
+                        id: '520a403620a04c1786e02ceae7ceea78'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '5342326ce6114b36b4fa28cee0609703'
                         key: {
@@ -3693,6 +4234,22 @@ declare global {
                             }
                             element: 'incidents_created'
                             position: '12'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: '53e44b3a405443efa3f3472ff409397a'
+                        key: {
+                            document_key: 'e7c53cf5312742afa978a4e28e5c82e2'
+                            variable: '989d9e235324220002c6435723dc3484'
+                        }
+                    },
+                    {
+                        table: 'sys_choice_set'
+                        id: '53fe3054e69f4beb957454c63349a6f1'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'alarm_type'
                         }
                     },
                     {
@@ -3838,6 +4395,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'ua_table_licensing_config'
+                        id: '59531547150a47ab990d8b1d591be090'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '595722601c244175bd9bbb954e97a857'
                         key: {
@@ -3951,6 +4515,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '5c433ca28ee9485198e0c3ee61ab4e92'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'step'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '5cafa303010845af861385b8f738ac0d'
                         key: {
@@ -4057,6 +4629,23 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '6110e37d6a4e4faf8d4c87c3007e6508'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'steps'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_choice_set'
+                        id: '611650f531fd48b6bff8cf41c94a4e10'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'state'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '61530dac941d488f8d517cde2af3329c'
                         key: {
@@ -4109,6 +4698,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '62877661e1b0475e9922c8ae7a689a54'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'alarm_type'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '62ecebaecb32496e9b7f20d4abc5c212'
                         key: {
@@ -4128,6 +4725,15 @@ declare global {
                             }
                             element: '.split'
                             position: '6'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '64a29eb584934bf4b38a48ece14f861f'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'playbook'
+                            language: 'en'
                         }
                     },
                     {
@@ -4410,6 +5016,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_variable_value'
+                        id: '6b15940dedb74870855b14c75ad06660'
+                        key: {
+                            document_key: '865e72005200470b9f5ded5d1c291892'
+                            variable: '98c44875ffa033008d3f5d9ad53bf1fa'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '6b1af01bdc8c412886caa18891312444'
                         key: {
@@ -4492,6 +5106,13 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_db_object'
+                        id: '6cb8419c143c4d99937cb2bdcc562e04'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: '6cd8a3a091504bee9fe8577c41142324'
                         key: {
@@ -4544,11 +5165,41 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: '6ee47fd0b2dc40eaaefbfaf55ac0d4bd'
+                        key: {
+                            sys_ui_section: {
+                                id: '3a56d011ab9c4d70974e2df297d81a93'
+                                key: {
+                                    name: 'x_2362746_sentinel_incident'
+                                    caption: 'Response'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.split'
+                            position: '3'
+                        }
+                    },
+                    {
                         table: 'sys_number'
                         id: '6ef76e6d590e492a830074f5fafa2448'
                         key: {
                             category: 'x_2362746_sentinel_maint'
                             prefix: 'SMT'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: '6fc13fa1035345589334d889f688e532'
+                        key: {
+                            document_key: '9f92ea3fa65f4940a723511583d00b6e'
+                            variable: '6f69fc4aff6433008d3f5d9ad53bf18c'
                         }
                     },
                     {
@@ -4632,6 +5283,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_variable_value'
+                        id: '73b15f99dbdf4dd5937d2111927b3dce'
+                        key: {
+                            document_key: '865e72005200470b9f5ded5d1c291892'
+                            variable: '1985e0ceff2433008d3f5d9ad53bf1ba'
+                        }
+                    },
+                    {
                         table: 'sys_ui_form_section'
                         id: '73d66e9991f54a2882f9a3868dadb0bd'
                         key: {
@@ -4670,6 +5329,23 @@ declare global {
                         key: {
                             name: 'x_2362746_sentinel_alarm'
                             element: 'suppression_reason'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '74c679278fe44ebdbceff789261fcadb'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'completed_by'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: '75a489f896f24364b1577a400158666c'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'completed_by'
                         }
                     },
                     {
@@ -4754,6 +5430,14 @@ declare global {
                         key: {
                             name: 'x_2362746_sentinel_mwindow'
                             element: 'active'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: '775df34ce4e9403e90753ee18c2b85ae'
+                        key: {
+                            document_key: '9f92ea3fa65f4940a723511583d00b6e'
+                            variable: '98c44875ffa033008d3f5d9ad53bf1fa'
                         }
                     },
                     {
@@ -4935,6 +5619,19 @@ declare global {
                         key: {
                             test_suite: 'ba9f77b3c4414bb68228e39adcb6243e'
                             test: 'b90940e91bb14c51a6e74a95b08b2826'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '7ad454f1433c4a1d8bdee4b854ca4cc3'
+                        key: {
+                            sys_security_acl: 'a41de530969a45ecbd0abac2da65a81e'
+                            sys_user_role: {
+                                id: '09fee6f946b54d16b7fe451aa981a6eb'
+                                key: {
+                                    name: 'x_2362746_sentinel.admin'
+                                }
+                            }
                         }
                     },
                     {
@@ -5579,6 +6276,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '8c2d4e835686417091335f42bd449030'
+                        key: {
+                            name: 'x_2362746_sentinel_incident'
+                            element: 'playbook'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '8caf148b3d9f4c8c8e95f0ab1ec57921'
                         key: {
@@ -5732,6 +6437,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: '91a39511e8bb4a8e9ff1b00ad6e3d70b'
+                        key: {
+                            name: 'x_2362746_sentinel_incident'
+                            element: 'acknowledged_at'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '92505a8bb2d74eeebb2be605392126d4'
                         key: {
@@ -5809,6 +6522,13 @@ declare global {
                         key: {
                             document_key: '7e55431851a54f35b0928a78d952f544'
                             variable: '98c44875ffa033008d3f5d9ad53bf1fa'
+                        }
+                    },
+                    {
+                        table: 'ua_table_licensing_config'
+                        id: '9447dfc042fc4ae6ad1fd4bf7ae3bfd6'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
                         }
                     },
                     {
@@ -5992,6 +6712,14 @@ declare global {
                         id: '97dab6ae06514976acf670c3b67a7003'
                         key: {
                             name: 'x_2362746_sentinel_rule'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: '97fa806ce9894f2ea5eff35ff90a7479'
+                        key: {
+                            document_key: '0c70c4c2d7784e97a2e3da49c685ccf0'
+                            variable: '42f2564b73031300440211d8faf6a777'
                         }
                     },
                     {
@@ -6181,11 +6909,41 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_variable_value'
+                        id: '9b52e3c33b764502926cb0eb1d86612d'
+                        key: {
+                            document_key: '865e72005200470b9f5ded5d1c291892'
+                            variable: 'ff06ab840f20101091d0f00c97767e6d'
+                        }
+                    },
+                    {
                         table: 'sn_glider_source_artifact_m2m'
                         id: '9b941785602f48e4a63fe0514536788b'
                         key: {
                             application_file: 'ad0ff3d8a0eb432481fcd7f0c00289ae'
                             source_artifact: '829cebfa7fc545e48e893ea18c528f09'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '9b96d34f9f6f4c6bbfaea23cf54dfb4d'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'note'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_security_acl_role'
+                        id: '9be2bcbd4e714a2b845f30825f23bfaf'
+                        key: {
+                            sys_security_acl: '232ec43c91ed4f0baa3befd8b2b950d6'
+                            sys_user_role: {
+                                id: '2c7572a4578b4727818a44a62911703b'
+                                key: {
+                                    name: 'x_2362746_sentinel.operator'
+                                }
+                            }
                         }
                     },
                     {
@@ -6339,6 +7097,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '9f466324afcd4e7c92ff9d31c013769a'
+                        key: {
+                            name: 'x_2362746_sentinel_incident'
+                            element: 'acknowledged_at'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_form_section'
                         id: '9f76947eb8134693800653b6a2189f75'
                         key: {
@@ -6443,6 +7210,17 @@ declare global {
                             }
                             element: '.split'
                             position: '5'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: 'a190b25cb1ed4065920b618e1b638aeb'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'state'
+                            value: 'done'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -6623,6 +7401,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'a9c3eba81f924da6be9759d90ccf0d3c'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'order'
+                        }
+                    },
+                    {
                         table: 'sys_variable_value'
                         id: 'a9ff49c03fb04515a82d51897b5601cf'
                         key: {
@@ -6778,6 +7564,14 @@ declare global {
                     },
                     {
                         table: 'sys_dictionary'
+                        id: 'af6be03ce5354f1f9debf13a7366b19b'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'description'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
                         id: 'af873b6a126b4a2397dea0c8862ea400'
                         key: {
                             name: 'x_2362746_sentinel_device'
@@ -6808,6 +7602,14 @@ declare global {
                         id: 'b0129ff4d03442bc9bcb7ca8c66bc783'
                         key: {
                             endpoint: 'x_2362746_sentinel_dashboard.do'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'b036856dc9e24533ab7aff7690cceeea'
+                        key: {
+                            name: 'x_2362746_sentinel_incident'
+                            element: 'steps_done'
                         }
                     },
                     {
@@ -6964,6 +7766,17 @@ declare global {
                     },
                     {
                         table: 'sys_choice'
+                        id: 'b46264993d8041dbbabc902bfb740dc6'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'state'
+                            value: 'skipped'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
                         id: 'b466f632abd34e3a9bb4ff3f941c4aa4'
                         key: {
                             name: 'x_2362746_sentinel_device'
@@ -7014,6 +7827,28 @@ declare global {
                     },
                     {
                         table: 'sys_ui_element'
+                        id: 'b5bb5b7519714094b8a16674ed5de27b'
+                        key: {
+                            sys_ui_section: {
+                                id: '3a56d011ab9c4d70974e2df297d81a93'
+                                key: {
+                                    name: 'x_2362746_sentinel_incident'
+                                    caption: 'Response'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'acknowledged_at'
+                            position: '2'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
                         id: 'b5f96b276e584e78ab319e01556b2795'
                         deleted: true
                         key: {
@@ -7033,6 +7868,14 @@ declare global {
                             }
                             element: '.end_split'
                             position: '7'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'b629a80e3ee54105a283bcb2fc482f18'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'NULL'
                         }
                     },
                     {
@@ -7083,6 +7926,15 @@ declare global {
                         key: {
                             name: 'x_2362746_sentinel_incident'
                             element: 'device'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'b95098e4fe334f709485050ca96900b6'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'state'
+                            language: 'en'
                         }
                     },
                     {
@@ -7188,6 +8040,28 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_ui_element'
+                        id: 'ba4ed669712044abb54023cec5f06018'
+                        key: {
+                            sys_ui_section: {
+                                id: '3a56d011ab9c4d70974e2df297d81a93'
+                                key: {
+                                    name: 'x_2362746_sentinel_incident'
+                                    caption: 'Response'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: '.begin_split'
+                            position: '0'
+                        }
+                    },
+                    {
                         table: 'sys_security_acl_role'
                         id: 'ba7a8328be1a4c62b6540d50b0bd7b9b'
                         key: {
@@ -7198,6 +8072,14 @@ declare global {
                                     name: 'x_2362746_sentinel.admin'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: 'ba9d245f690345a299a5ee1114a649c1'
+                        key: {
+                            document_key: '0c70c4c2d7784e97a2e3da49c685ccf0'
+                            variable: '989d9e235324220002c6435723dc3484'
                         }
                     },
                     {
@@ -7288,6 +8170,17 @@ declare global {
                             }
                             element: 'priority'
                             position: '8'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: 'bc35e5626e6b441d8ae62a71ee27f75f'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'state'
+                            value: 'pending'
+                            language: 'en'
+                            dependent_value: 'NULL'
                         }
                     },
                     {
@@ -7470,6 +8363,14 @@ declare global {
                     },
                     {
                         table: 'sys_dictionary'
+                        id: 'c1785e39915248bc912d1eef4c3326b4'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'steps'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
                         id: 'c18e8eb8b0bb490aabaa2462bbe5333f'
                         key: {
                             name: 'x_2362746_sentinel_device'
@@ -7496,6 +8397,15 @@ declare global {
                             }
                             element: 'configuration_item'
                             position: '9'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'c27a394b9da54ebf9f04d0c864a0c65c'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'name'
+                            language: 'en'
                         }
                     },
                     {
@@ -7558,6 +8468,15 @@ declare global {
                     },
                     {
                         table: 'sys_documentation'
+                        id: 'c66093e5a55b4534831594a740cd037c'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'alarm_type'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
                         id: 'c66961ed7fe3449bb321e5dc07a9da3f'
                         key: {
                             name: 'x_2362746_sentinel_device'
@@ -7604,6 +8523,14 @@ declare global {
                             name: 'x_2362746_sentinel_device'
                             element: 'heartbeat_interval'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'c7a7225036c54293af37a487be09cc5d'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'order'
                         }
                     },
                     {
@@ -7673,6 +8600,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: 'cad8341a97dd4ec7b3c2b42420833193'
+                        key: {
+                            sys_security_acl: '151d6d8a03f3422f917878c2e859fb10'
+                            sys_user_role: {
+                                id: '09fee6f946b54d16b7fe451aa981a6eb'
+                                key: {
+                                    name: 'x_2362746_sentinel.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: 'cb55cd1660c84f2595b961febb995c2e'
                         key: {
@@ -7681,6 +8621,28 @@ declare global {
                             value: '2'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_ui_element'
+                        id: 'cb98898f841e45d48c9ab64ae72abb88'
+                        key: {
+                            sys_ui_section: {
+                                id: '3a56d011ab9c4d70974e2df297d81a93'
+                                key: {
+                                    name: 'x_2362746_sentinel_incident'
+                                    caption: 'Response'
+                                    view: {
+                                        id: 'Default view'
+                                        key: {
+                                            name: 'NULL'
+                                        }
+                                    }
+                                    sys_domain: 'global'
+                                }
+                            }
+                            element: 'steps_done'
+                            position: '4'
                         }
                     },
                     {
@@ -8064,6 +9026,17 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: 'd430580e973c4eccaba0ff2346b1ac50'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'alarm_type'
+                            value: 'door_forced'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_variable_value'
                         id: 'd543b06cbff94c63ada4d2813fd587ef'
                         key: {
@@ -8092,6 +9065,15 @@ declare global {
                         key: {
                             name: 'x_2362746_sentinel_site'
                             element: 'active'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'd66cfab38d784f3c8e668f797e973a40'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'step'
+                            language: 'en'
                         }
                     },
                     {
@@ -8133,6 +9115,17 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_choice'
+                        id: 'd7e5c8bf337e4e73b3899d560a16a159'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'alarm_type'
+                            value: 'coordinated'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'd81c96423e69431ea8cfe9ee4c6df1ef'
                         key: {
@@ -8168,6 +9161,14 @@ declare global {
                         key: {
                             name: 'x_2362746_sentinel_device'
                             element: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'd8cea12871a844e5ad7de047ec3dc230'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'note'
                         }
                     },
                     {
@@ -8268,6 +9269,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_dictionary'
+                        id: 'dd0496871a9b4a3898ba89ebdccf7c89'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'playbook'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'dd28a642e33742388a27b3a046954ef0'
                         key: {
@@ -8332,6 +9341,26 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'dedebaef78a14bdf96bbba2718a67434'
+                        key: {
+                            name: 'x_2362746_sentinel_incident'
+                            element: 'steps_done'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_choice'
+                        id: 'dee4e6cce129430ca84ec49b1760e4f0'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'alarm_type'
+                            value: 'tamper'
+                            language: 'en'
+                            dependent_value: 'NULL'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: 'df0623e8d5444ab99aa66246b0975a34'
                         key: {
@@ -8340,6 +9369,14 @@ declare global {
                             value: 'tamper'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_atf_test_suite_test'
+                        id: 'df2e49120d6042ec84982ac611b72835'
+                        key: {
+                            test_suite: 'ba9f77b3c4414bb68228e39adcb6243e'
+                            test: 'fd6bba29f57f44978443d1510bd1ccb3'
                         }
                     },
                     {
@@ -8355,6 +9392,14 @@ declare global {
                         id: 'dfbc849bc5fd4182add4bb7d80ca44bd'
                         key: {
                             name: 'x_2362746_sentinel_device'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'dff55afac8474484bcbf7e7f11e5073b'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'completed_at'
                         }
                     },
                     {
@@ -8739,6 +9784,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'e6eef79629b54c9c94eea7ea9602650a'
+                        key: {
+                            name: 'x_2362746_sentinel_rstep'
+                            element: 'NULL'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'e73f5c7ae4dc4e95a3499286a500e131'
                         key: {
@@ -8879,6 +9933,19 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_security_acl_role'
+                        id: 'eb52cb23f4f04f95a0c7e47519f8ceaa'
+                        key: {
+                            sys_security_acl: '2f3c76b68f2c4e00b5dd7f015feb5d6a'
+                            sys_user_role: {
+                                id: '09fee6f946b54d16b7fe451aa981a6eb'
+                                key: {
+                                    name: 'x_2362746_sentinel.admin'
+                                }
+                            }
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'ebceb4c3462346eaac97a7efd7e9617d'
                         key: {
@@ -8921,6 +9988,14 @@ declare global {
                             }
                             element: 'address'
                             position: '9'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: 'ecb70b88685a46f781f67c0be9cb78d1'
+                        key: {
+                            document_key: '865e72005200470b9f5ded5d1c291892'
+                            variable: '1778a7480f20101091d0f00c97767e03'
                         }
                     },
                     {
@@ -9248,6 +10323,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'f3ac5211fa474382950af2c7bce7e5f2'
+                        key: {
+                            name: 'x_2362746_sentinel_incident'
+                            element: 'steps_total'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: 'f40da4c76414411bb16da9a127e4faac'
                         key: {
@@ -9477,6 +10561,22 @@ declare global {
                         key: {
                             name: 'x_2362746_sentinel_ingest'
                             element: 'received'
+                        }
+                    },
+                    {
+                        table: 'sys_atf_test_suite_test'
+                        id: 'fcc7d4894c4f47ab966939c18b416886'
+                        key: {
+                            test_suite: 'ba9f77b3c4414bb68228e39adcb6243e'
+                            test: '4e90ed348ce64f91a28e78858944d14f'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'fd253786dd4e446e86b8119a235c724c'
+                        key: {
+                            name: 'x_2362746_sentinel_playbook'
+                            element: 'active'
                         }
                     },
                     {

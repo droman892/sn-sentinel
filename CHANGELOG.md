@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to SN Sentinel are recorded here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-18
+
+First public release.
+
+### Added
+
+- **Alarm ingestion**: `POST /alarms` (sync or async, 1–200 per batch, de-duplicated by `external_event_id`) and `POST /ingest/{format}` with adapters for access control, video analytics (VMS) and intrusion panels (Contact ID).
+- **Correlation engine**: configurable thresholds and windows, schedules in site local time, escalation, site-risk priority, maintenance windows, flapping detection, concurrency merge guard, coordinated-intrusion parents, rule-based 3-line summaries.
+- **Response playbooks**: SOP checklists per incident type copied onto every new incident; per-step audit (who, when, note), skip-with-reason, progress roll-up, Acknowledged At and mean time to acknowledge (MTTA); `POST /incidents/{incident}/steps/{step}`; dashboard checklist; 7 baseline SOPs.
+- **Webhook security**: HMAC-SHA256 signatures with a replay window on `/ingest/{format}`; policy `off` / `optional` / `required`; refusals logged; secret kept out of source control.
+- **Device health**: heartbeats with stale protection, 5-minute health check, maintenance tasks, recovery, CMDB hardware CI sync, demo mode.
+- **SOC dashboard** (React): real-time updates through AMB with a 15 s heartbeat sync and live indicator, KPI tiles, Signal-vs-Noise band, incidents with coordinated grouping, live alarm feed with filters, site health, demo controls.
+- **Themes and accessibility**: Dark / Light / System themes; WCAG 2.1 AA contrast in both themes (tested); skip link, keyboard access, screen-reader labels, reduced motion.
+- **Platform**: roles and 42 ACLs, SLAs, P1 email, table cleaners, ingest log and API health.
+- **Testing**: 235 unit + contract tests with coverage gates (lines 90 %, functions 85 %, branches 80 %); 9 ATF tests; post-deploy smoke test against the live instance; load test.
+- **Delivery**: GitHub Actions CI, deploy + ATF + smoke, release workflow, failure notifications.
+- **Secret protection**: pre-commit hook, project secret scanner, gitleaks over full history, GitHub secret scanning and push protection.
+- **Docs**: README with architecture, sequence and data-model diagrams; 11 ADRs; demo script; CI/CD, release, webhook-security and security guides.
+
+### Fixed
+
+- Signed webhook requests were refused because the platform request body is a read-once stream; handlers now read the body once (found by the post-deploy smoke test).
+
+[Unreleased]: https://github.com/droman892/sn-sentinel/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/droman892/sn-sentinel/releases/tag/v1.0.0

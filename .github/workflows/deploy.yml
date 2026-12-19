@@ -95,6 +95,15 @@ jobs:
           SN_PASSWORD: ${{ secrets.SN_PASSWORD }}
         run: npm run test:atf
 
+      - name: Post-deploy smoke test (live REST, auth and contracts)
+        if: always()
+        env:
+          SN_INSTANCE_URL: ${{ secrets.SN_INSTANCE_URL }}
+          SN_USER: ${{ secrets.SN_USER }}
+          SN_PASSWORD: ${{ secrets.SN_PASSWORD }}
+          SN_WEBHOOK_SECRET: ${{ secrets.SN_WEBHOOK_SECRET }}
+        run: npm run test:smoke
+
       - name: ATF test report
         if: always()
         uses: dorny/test-reporter@v1

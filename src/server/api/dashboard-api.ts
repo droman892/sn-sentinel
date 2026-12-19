@@ -1,5 +1,6 @@
 import { gs, GlideRecord, GlideAggregate, GlideDateTime } from '@servicenow/glide'
 import { RestRequest, RestResponse } from './types.ts'
+import { stepsFor } from '../playbooks/playbooks.ts'
 
 /**
  * GET /api/x_2362746_sentinel/v1/sentinel/dashboard
@@ -82,6 +83,7 @@ export function getDashboard(request: RestRequest, response: RestResponse) {
         open_maintenance: count(T_MAINT, 'active=true'),
         open_coordinated: count(T_INCIDENT, 'active=true^coordinated=true'),
         escalated_open: count(T_INCIDENT, 'active=true^priority_reasonSTARTSWITHEscalated'),
+        unacknowledged_open: count(T_INCIDENT, 'active=true^acknowledged_atISEMPTY^steps_total>0'),
     }
     const suppressionReasons = countBy(T_ALARM, window24 + '^state=suppressed', 'suppression_reason')
 
@@ -131,8 +133,31 @@ export function getDashboard(request: RestRequest, response: RestResponse) {
             parent_sys_id: inc.getValue('parent') || '',
             // Age = time since the first alarm (the real start of the event), not since the record was created.
             created: inc.getValue('first_alarm_time') || inc.getValue('sys_created_on'),
+            playbook: inc.getValue('playbook') ? inc.getDisplayValue('playbook') : '',
+            steps_total: parseInt(inc.getValue('steps_total') as string, 10) || 0,
+            steps_done: parseInt(inc.getValue('steps_done') as string, 10) || 0,
+            acknowledged_at: inc.getValue('acknowledged_at') || '',
+            steps: [] as object[],
         })
     }
+    const steps = stepsFor(openIncidents.map((r) => (r as { sys_id: string }).sys_id))
+    for (let i = 0; i < openIncidents.length; i++) {
+        const row = openIncidents[i] as { sys_id: string; steps: object[] }
+        row.steps = steps[row.sys_id] || []
+    }
+
+    // ---- Mean time to acknowledge (first playbook step), incidents created in the last 24 h ----
+    let ackSum = 0, ackN = 0
+    const ack = new GlideRecord(T_INCIDENT)
+    ack.addEncodedQuery(window24 + '^acknowledged_atISNOTEMPTY^first_alarm_timeISNOTEMPTY')
+    ack.setLimit(500)
+    ack.query()
+    while (ack.next()) {
+        const a = new GlideDateTime(ack.getValue('acknowledged_at') as string).getNumericValue()
+        const f = new GlideDateTime(ack.getValue('first_alarm_time') as string).getNumericValue()
+        if (a >= f) { ackSum += a - f; ackN++ }
+    }
+    const mttaMinutes = ackN ? Math.round(ackSum / ackN / 60000) : -1
 
     // ---- Sites with device health ----
     const devicesBySite: { [k: string]: object[] } = {}
@@ -228,6 +253,7 @@ export function getDashboard(request: RestRequest, response: RestResponse) {
         generated_at: new GlideDateTime().getValue(),
         is_admin: gs.hasRole('x_2362746_sentinel.admin'),
         kpis: kpis,
+        mtta_minutes: mttaMinutes,
         alarms_by_type: Object.keys(byType).map((k) => byType[k]).sort((a, b) => b.total - a.total),
         open_incidents: openIncidents,
         sites: sites,

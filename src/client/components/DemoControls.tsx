@@ -62,7 +62,7 @@ export default function DemoControls({ onDone }: Props) {
                 <button className="secondary" disabled={!!busy} onClick={history}>{busy === 'Load Sample History' ? 'Loading… (about 10s)' : 'Load Sample History'}</button>
                 <button className="danger" disabled={!!busy} onClick={reset}>Reset Demo</button>
             </div>
-            {log.length > 0 && <ul className="demo-log">{log.map((l, i) => <li key={i} className={l.startsWith('✖') ? 'tone-bad' : ''}>{l}</li>)}</ul>}
+            {log.length > 0 && <ul className="demo-log" aria-live="polite">{log.map((l, i) => <li key={i} className={l.startsWith('✖') ? 'tone-bad' : ''}>{l}</li>)}</ul>}
         </div>
     )
 }

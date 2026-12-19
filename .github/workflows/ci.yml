@@ -1,6 +1,7 @@
 name: CI
 
-# Every push and pull request: unit tests + full SDK build (type check, Fluent validation, React bundle).
+# Every push and pull request: secret scan, unit + contract tests with coverage gates, full SDK build
+# (type check, Fluent validation, React bundle).
 # No instance access is needed, so this also runs for pull requests from forks.
 on:
   push:
@@ -34,19 +35,40 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Unit tests
+      - name: Secret scan (tracked files)
+        run: npm run secrets:check
+
+      - name: Unit and contract tests
         run: npm run test:ci
+
+      - name: Coverage (gates - lines 90%, functions 85%, branches 80%)
+        run: |
+          npm run test:coverage | tee coverage.txt
+          {
+            echo '### Coverage (pure modules: rules, adapters, security, client services)'
+            echo '```'
+            sed -n '/start of coverage report/,/end of coverage report/p' coverage.txt | sed 's/^ℹ //'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Unit test report
         if: always()
         uses: dorny/test-reporter@v1
         with:
-          name: Unit tests
+          name: Unit and contract tests
           path: test-results.xml
           reporter: java-junit
 
       - name: Build (type check + Fluent + React)
         run: npm run build
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-lcov-${{ github.sha }}
+          path: lcov.info
+          retention-days: 14
 
       - name: Upload build package
         uses: actions/upload-artifact@v4

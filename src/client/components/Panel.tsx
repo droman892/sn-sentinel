@@ -13,7 +13,7 @@ export default function Panel({ title, right, footer, className = '', children }
     return (
         <section className={`panel fixed ${className}`}>
             <header className="panel-head">
-                <div className="panel-title">{title}</div>
+                <h2 className="panel-title">{title}</h2>
                 {right && <div className="panel-right">{right}</div>}
             </header>
             <div className="panel-body">{children}</div>

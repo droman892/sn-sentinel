@@ -21,6 +21,7 @@ export function postDemoReset(request: RestRequest, response: RestResponse) {
 
     const deleted = {
         alarms: wipe('x_2362746_sentinel_alarm', ''),
+        response_steps: wipe('x_2362746_sentinel_rstep', ''),
         incidents: wipe('x_2362746_sentinel_incident', ''),
         maintenance_tasks: wipe('x_2362746_sentinel_maint', ''),
         test_devices: wipe('x_2362746_sentinel_device', 'device_idSTARTSWITHTEST-'),
@@ -41,6 +42,44 @@ export function postDemoReset(request: RestRequest, response: RestResponse) {
     gs.info('SN Sentinel demo reset by {0}: {1}', gs.getUserName(), JSON.stringify(deleted))
     response.setStatus(200)
     response.setBody({ deleted: deleted, devices_reset: devicesReset })
+}
+
+/**
+ * Marks the first `count` pending playbook steps of an incident done. Business rules write the audit trail;
+ * then the times are moved back to "minutes after the first alarm", so sample history has realistic MTTA.
+ */
+function completeSteps(incidentId: string, count: number, ackMinutes: number) {
+    const ids: string[] = []
+    const s = new GlideRecord('x_2362746_sentinel_rstep')
+    s.addQuery('security_incident', incidentId)
+    s.addQuery('state', 'pending')
+    s.orderBy('order')
+    s.setLimit(count)
+    s.query()
+    while (s.next()) ids.push(s.getUniqueValue())
+    for (let i = 0; i < ids.length; i++) {
+        const st = new GlideRecord('x_2362746_sentinel_rstep')
+        if (!st.get(ids[i])) continue
+        st.setValue('state', 'done')
+        st.update()
+    }
+    const inc = new GlideRecord('x_2362746_sentinel_incident')
+    if (!inc.get(incidentId) || !inc.getValue('first_alarm_time') || ids.length === 0) return
+    const first = new GlideDateTime(inc.getValue('first_alarm_time') as string)
+    for (let i = 0; i < ids.length; i++) {
+        const st = new GlideRecord('x_2362746_sentinel_rstep')
+        if (!st.get(ids[i])) continue
+        const at = new GlideDateTime(first.getValue())
+        at.addSeconds((ackMinutes + i * 2) * 60)
+        st.setValue('completed_at', at.getValue())
+        st.setWorkflow(false)
+        st.update()
+        if (i === 0) {
+            inc.setValue('acknowledged_at', at.getValue())
+            inc.setWorkflow(false)
+            inc.update()
+        }
+    }
 }
 
 function wipe(table: string, query: string): number {
@@ -92,12 +131,29 @@ export function postDemoHistory(request: RestRequest, response: RestResponse) {
     inc.orderBy('first_alarm_time')
     inc.setLimit(10)
     inc.query()
-    while (inc.next()) {
-        inc.setValue('work_notes', CLOSE_NOTES[inc.getValue('alarm_type') as string] || 'Reviewed and resolved by the SOC.')
-        inc.setValue('state', '3')
-        inc.update()
+    const toClose: string[] = []
+    while (inc.next()) toClose.push(inc.getUniqueValue())
+    for (let i = 0; i < toClose.length; i++) {
+        // Like an operator would: work the playbook, then close.
+        completeSteps(toClose[i], 999, 3 + (i % 5))
+        const c = new GlideRecord('x_2362746_sentinel_incident')
+        if (!c.get(toClose[i])) continue
+        c.setValue('work_notes', CLOSE_NOTES[c.getValue('alarm_type') as string] || 'Reviewed and resolved by the SOC.')
+        c.setValue('state', '3')
+        c.update()
         summary.incidents_closed++
     }
+
+    // Some open incidents are in progress: the operator is part-way through the playbook.
+    const busy = new GlideRecord('x_2362746_sentinel_incident')
+    busy.addActiveQuery()
+    busy.addQuery('steps_total', '>', 0)
+    busy.orderBy('priority')
+    busy.setLimit(4)
+    busy.query()
+    const inProgress: string[] = []
+    while (busy.next()) inProgress.push(busy.getUniqueValue())
+    for (let i = 0; i < inProgress.length; i++) completeSteps(inProgress[i], 1 + (i % 2), 2 + i)
 
     // Outage: 3 devices went silent 25 minutes ago.
     simulateSilence(pickOutageDevices(devices), 25)

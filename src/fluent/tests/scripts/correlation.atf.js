@@ -6,11 +6,12 @@
         try {
             var m = new GlideRecord('sys_module');
             m.addQuery('path', 'ENDSWITH', '/src/server/' + rel);
+            m.orderByDesc('sys_updated_on'); // newest app version first
             m.setLimit(1);
             m.query();
             if (m.next()) path = m.getValue('path');
         } catch (e) { /* fall back below */ }
-        return require(path || ('x_2362746_sentinel/sn-sentinel/0.0.1/src/server/' + rel));
+        return require(path || ('x_2362746_sentinel/sn-sentinel/1.0.0/src/server/' + rel));
     }
     var P = '';
     var engine = mod(P + 'correlation/engine.ts');
