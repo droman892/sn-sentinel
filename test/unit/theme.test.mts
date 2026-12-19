@@ -1,23 +1,18 @@
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { nextTheme, resolveTheme, parsePref, loadPref, savePref, THEME_KEY } from '../../src/client/services/theme.ts'
+import { nextTheme, parsePref, loadPref, savePref, THEME_KEY } from '../../src/client/services/theme.ts'
 
-describe('theme preference', () => {
-    test('cycles dark -> light -> system -> dark', () => {
+describe('theme preference (dark default, light option)', () => {
+    test('toggles dark <-> light', () => {
         assert.equal(nextTheme('dark'), 'light')
-        assert.equal(nextTheme('light'), 'system')
-        assert.equal(nextTheme('system'), 'dark')
+        assert.equal(nextTheme('light'), 'dark')
     })
 
-    test('system follows the OS setting', () => {
-        assert.equal(resolveTheme('system', true), 'dark')
-        assert.equal(resolveTheme('system', false), 'light')
-        assert.equal(resolveTheme('light', true), 'light')
-    })
-
-    test('unknown stored values fall back to dark', () => {
-        assert.equal(parsePref('neon'), 'dark')
+    test('dark is the default; old or unknown values fall back to dark', () => {
         assert.equal(parsePref(null), 'dark')
+        assert.equal(parsePref('system'), 'dark')
+        assert.equal(parsePref('neon'), 'dark')
+        assert.equal(parsePref('light'), 'light')
     })
 
     test('storage that throws never breaks the page', () => {
@@ -31,8 +26,8 @@ describe('theme preference', () => {
         const store: { [k: string]: string } = {}
         const g = globalThis as unknown as { window: unknown }
         g.window = { localStorage: { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v } } }
-        savePref('system')
-        assert.equal(store[THEME_KEY], 'system')
-        assert.equal(loadPref(), 'system')
+        savePref('light')
+        assert.equal(store[THEME_KEY], 'light')
+        assert.equal(loadPref(), 'light')
     })
 })

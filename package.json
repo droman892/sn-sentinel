@@ -1,6 +1,6 @@
 {
     "name": "sn-sentinel",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Physical security alarm correlation, response playbooks and device health on ServiceNow (ServiceNow SDK, TypeScript, React).",
     "license": "UNLICENSED",
     "imports": {

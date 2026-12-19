@@ -241,3 +241,8 @@ h2.panel-title { margin: 0; }
     background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
 .steps-pill.new { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
 .steps-pill.complete { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+
+/* live feed button */
+button.live-on { background: #b3192b; color: #fff; display: inline-flex; align-items: center; gap: 8px; }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: live-blink 1s ease-in-out infinite; }
+@keyframes live-blink { 50% { opacity: .25; } }

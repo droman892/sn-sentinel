@@ -172,6 +172,7 @@ export function getDashboard(request: RestRequest, response: RestResponse) {
             name: dev.getValue('name'),
             device_id: dev.getValue('device_id'),
             type: dev.getDisplayValue('device_type'),
+            device_type: dev.getValue('device_type'),
             status: dev.getValue('status'),
             location: dev.getValue('location'),
             last_heartbeat: dev.getValue('last_heartbeat'),

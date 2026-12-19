@@ -78,6 +78,10 @@ Click **5. Devices recover**.
 > - Scheduled scripts cannot import modules, so a job fires an event and a **Script Action** runs the typed code.
 > - The dashboard makes **one** API call; the counting happens on the server with GlideAggregate."
 
+## Optional — Live Feed (any time)
+
+Click **6. Start Live Feed**. While you talk, a batch arrives every 10 seconds: noise is suppressed, a new incident appears about every 20 seconds, and a coordinated intrusion appears every 2 minutes. Click **Stop Live Feed** when you are done.
+
 ## 5:00 — Close
 
 > "Next steps for production: OAuth for the integrations, a rate limit per integration, a SOC workspace in UI Builder, and — with the customer's approval — an AI rewrite of the summary through Now Assist or a self-hosted model, so the data stays inside their trust boundary."

@@ -1,19 +1,14 @@
-/** Theme preference: the SOC look is dark by default; operators can choose light or follow the OS. */
-export type ThemePref = 'dark' | 'light' | 'system'
+/** Theme: the SOC look is dark by default; operators can switch to light. */
+export type ThemePref = 'dark' | 'light'
 export const THEME_KEY = 'sn-sentinel.theme'
-export const THEME_ORDER: ThemePref[] = ['dark', 'light', 'system']
 
 export function nextTheme(p: ThemePref): ThemePref {
-    return THEME_ORDER[(THEME_ORDER.indexOf(p) + 1) % THEME_ORDER.length]
+    return p === 'dark' ? 'light' : 'dark'
 }
 
-/** The theme to paint: 'system' follows prefers-color-scheme. */
-export function resolveTheme(p: ThemePref, systemDark: boolean): 'dark' | 'light' {
-    return p === 'system' ? (systemDark ? 'dark' : 'light') : p
-}
-
+/** Anything other than an explicit "light" is dark (the default). */
 export function parsePref(v: unknown): ThemePref {
-    return v === 'light' || v === 'system' || v === 'dark' ? v : 'dark'
+    return v === 'light' ? 'light' : 'dark'
 }
 
 /** Browser storage can be missing or throw (private mode, embedded frames): never let that break the page. */

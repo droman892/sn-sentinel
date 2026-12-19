@@ -1,11 +1,11 @@
-# SN Sentinel
+﻿# SN Sentinel
 
 <p>
 <a href="https://github.com/droman892/sn-sentinel/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/droman892/sn-sentinel/actions/workflows/ci.yml/badge.svg"></a><br>
 <a href="https://github.com/droman892/sn-sentinel/actions/workflows/deploy.yml"><img alt="Deploy and ATF" src="https://github.com/droman892/sn-sentinel/actions/workflows/deploy.yml/badge.svg"></a><br>
 <a href="https://github.com/droman892/sn-sentinel/actions/workflows/security.yml"><img alt="Secret Scan" src="https://github.com/droman892/sn-sentinel/actions/workflows/security.yml/badge.svg"></a><br>
 <a href="https://github.com/droman892/sn-sentinel/releases"><img alt="Release" src="https://img.shields.io/github/v/release/droman892/sn-sentinel?sort=semver"></a><br>
-<img alt="Unit and contract tests" src="https://img.shields.io/badge/unit%20%2B%20contract%20tests-235%20passing-brightgreen"><br>
+<img alt="Unit and contract tests" src="https://img.shields.io/badge/unit%20%2B%20contract%20tests-242%20passing-brightgreen"><br>
 <img alt="Coverage" src="https://img.shields.io/badge/coverage-98.7%25%20lines%20(gate%2090%25)-brightgreen"><br>
 <img alt="ATF" src="https://img.shields.io/badge/ATF-9%20tests%20%C2%B7%2073%20checks-brightgreen"><br>
 <img alt="Smoke test" src="https://img.shields.io/badge/post--deploy%20smoke-9%2F9-brightgreen"><br>
@@ -21,7 +21,7 @@ Security operations centers (SOCs) receive thousands of raw alarms from access c
 
 SN Sentinel connects those systems to ServiceNow, groups related alarms with configurable rules, links related incidents into **coordinated intrusions**, and gives operators **one actionable incident with a plain-English summary instead of dozens of raw events**, with a **response playbook** (the SOP checklist) on every incident. It also watches the health of every security device, because an offline camera is a blind spot.
 
-> Sample history (12 sites, 59 devices): **~90% noise reduction** — hundreds of alarms become a few dozen incidents.
+> Sample history (12 sites, 59 devices): **~90% noise reduction** â€” hundreds of alarms become a few dozen incidents.
 
 
 ## Contents
@@ -56,20 +56,20 @@ flowchart LR
         IDS["Intrusion panels<br/>(Contact ID)"]
     end
 
-    subgraph SN["ServiceNow — scope x_2362746_sentinel"]
+    subgraph SN["ServiceNow â€” scope x_2362746_sentinel"]
         SIG{{"HMAC signature check<br/>+ replay window"}}
         ADP["Vendor adapters<br/>/ingest/{format}"]
         API["Alarm API v1<br/>/alarms (sync or async)"]
         LOG[("Ingest Log")]
         ENG["Correlation engine"]
-        CFG[("Rules · Coordinated rules<br/>Maintenance windows · Sites (risk, time zone)")]
+        CFG[("Rules Â· Coordinated rules<br/>Maintenance windows Â· Sites (risk, time zone)")]
         ALM[("Alarm Events")]
-        INC[("Security Incidents<br/>extends task · SLAs · P1 email")]
+        INC[("Security Incidents<br/>extends task Â· SLAs Â· P1 email")]
         PAR[("Coordinated Intrusion<br/>parent incident")]
         PB[("Response Playbooks (SOPs)")]
-        STEP[("Response Steps<br/>who · when · note")]
+        STEP[("Response Steps<br/>who Â· when Â· note")]
         HEALTH["Device health<br/>(heartbeats, 5-min job)"]
-        DEV[("Sites · Devices")]
+        DEV[("Sites Â· Devices")]
         CMDB[("CMDB hardware CIs")]
         MNT[("Maintenance Tasks")]
         UI["React SOC dashboard<br/>real-time (AMB record watcher)"]
@@ -84,7 +84,7 @@ flowchart LR
     INC -->|paired types at one site| PAR
     INC -->|business rule on insert| STEP
     PB --> STEP
-    STEP -->|progress · MTTA · work notes| INC
+    STEP -->|progress Â· MTTA Â· work notes| INC
     API --> HEALTH --> DEV
     DEV -->|business rule| CMDB
     HEALTH -->|2 missed heartbeats / flapping| MNT
@@ -103,15 +103,15 @@ sequenceDiagram
     participant BR as Business rules
     participant O as SOC operator (dashboard)
     V->>API: POST event + X-Sentinel-Timestamp + X-Sentinel-Signature
-    API->>API: Basic auth + role · HMAC-SHA256 over raw body · replay window
+    API->>API: Basic auth + role Â· HMAC-SHA256 over raw body Â· replay window
     API->>E: adapted alarm (door_forced)
-    E->>E: de-duplicate · maintenance · flapping · schedule · threshold
+    E->>E: de-duplicate Â· maintenance Â· flapping Â· schedule Â· threshold
     E->>BR: insert Security Incident (P1, site risk, summary)
     BR->>BR: attach "Door forced open" playbook (5 steps)
     BR-->>O: real-time record event (AMB)
     O->>API: POST /incidents/{id}/steps/{step} {action: done}
-    API->>BR: step update → stamp user/time → progress, Acknowledged At, work note
-    BR-->>O: dashboard refresh (1/5 · MTTA)
+    API->>BR: step update â†’ stamp user/time â†’ progress, Acknowledged At, work note
+    BR-->>O: dashboard refresh (1/5 Â· MTTA)
 ```
 </details>
 
@@ -139,21 +139,21 @@ For each alarm (from `/alarms` or from an adapter):
 
 1. **Validate**, **drop duplicates** (`external_event_id`), **resolve** the device and site, **store** the alarm.
    In **async mode** (`?mode=async`) the API answers `202` here and a Script Action correlates later.
-2. **Maintenance window** active for the site or device → suppressed (`maintenance_window`).
-3. **Flapping device** (≥ 20 alarms in 10 min, configurable) → suppressed (`flapping`) and one maintenance task opens.
-4. **Rule with a matching schedule** (any time / after hours / business hours, in the site's local time). Rules exist but none applies now → suppressed (`outside_schedule`).
-5. **Attach** to an open incident with the same key whose time span (± window) contains the alarm. **Escalate** when the count reaches the rule's `escalate_at`.
-6. **Below the threshold** → suppressed (`below_threshold`).
-7. **Threshold reached** → one Security Incident. Priority = rule priority **adjusted by site risk** (risk ≥ 80 raises one level, ≤ 20 lowers one level), with the reason stored on the incident. A **3-line summary** (what happened / why it matters / next step) is written.
+2. **Maintenance window** active for the site or device â†’ suppressed (`maintenance_window`).
+3. **Flapping device** (â‰¥ 20 alarms in 10 min, configurable) â†’ suppressed (`flapping`) and one maintenance task opens.
+4. **Rule with a matching schedule** (any time / after hours / business hours, in the site's local time). Rules exist but none applies now â†’ suppressed (`outside_schedule`).
+5. **Attach** to an open incident with the same key whose time span (Â± window) contains the alarm. **Escalate** when the count reaches the rule's `escalate_at`.
+6. **Below the threshold** â†’ suppressed (`below_threshold`).
+7. **Threshold reached** â†’ one Security Incident. Priority = rule priority **adjusted by site risk** (risk â‰¥ 80 raises one level, â‰¤ 20 lowers one level), with the reason stored on the incident. A **3-line summary** (what happened / why it matters / next step) is written.
 8. **Concurrency guard**: if a parallel request created a second open incident for the same key, the newer one is merged into the oldest.
-9. **Coordinated rules**: a new incident plus an open incident of the paired type at the same site within N minutes → one **Coordinated Intrusion** parent (for example *badge attack, then forced door* → P1).
+9. **Coordinated rules**: a new incident plus an open incident of the paired type at the same site within N minutes â†’ one **Coordinated Intrusion** parent (for example *badge attack, then forced door* â†’ P1).
 
 | Demo rule | Threshold / window | Priority | Schedule | Escalation |
 |-----------|-------------------|----------|----------|------------|
-| Door forced open | 1 / 5 min | P1 | any time | — |
+| Door forced open | 1 / 5 min | P1 | any time | â€” |
 | Door held open | 3 / 15 min | P3 | any time | P2 at 6 alarms |
 | Invalid badge | 5 per reader / 10 min | P2 | any time | P1 at 10 alarms |
-| Device tamper | 1 / 5 min | P2 | any time | — |
+| Device tamper | 1 / 5 min | P2 | any time | â€” |
 | Motion | 4 per site / 10 min | P3 | **after hours only** | P2 at 8 alarms |
 
 | Coordinated rule | Window | Priority |
@@ -173,7 +173,7 @@ Detection is half the job; a SOC is judged on **consistent response**. Every new
 * **On insert**, a business rule copies the steps onto the incident as `Response Step` records (numbering and blank lines removed, 20 steps max).
 * **Working a step** (dashboard checkbox, list edit or `POST /incidents/{id}/steps/{step}`): business rules stamp *Completed By* / *Completed At*, update the incident's progress (`2/5`), write a work note (*"Playbook step 2/5 completed by Ana Ruiz: Call the site contact"*), and set **Acknowledged At** on the first handled step.
 * **Skipping needs a reason** (auditors ask why). Steps on closed incidents are locked (`409`). Reopening a step clears its stamp.
-* **MTTA** (mean time to acknowledge = first alarm → first handled step) shows on the dashboard; unacknowledged incidents show an amber `0/5` pill.
+* **MTTA** (mean time to acknowledge = first alarm â†’ first handled step) shows on the dashboard; unacknowledged incidents show an amber `0/5` pill.
 * Menu: **Response Playbooks** and **My Pending Playbook Steps**.
 
 ## Device health
@@ -186,24 +186,23 @@ Detection is half the job; a SOC is judged on **consistent response**. Every new
 
 ## SOC dashboard
 
-`x_2362746_sentinel_dashboard.do` — React, one `GET /dashboard` call (server-side `GlideAggregate`), updated in **real time** through the platform's AMB record watcher, plus a 15-second heartbeat sync.
+`x_2362746_sentinel_dashboard.do` â€” React, one `GET /dashboard` call (server-side `GlideAggregate`), updated in **real time** through the platform's AMB record watcher, plus a 15-second heartbeat sync.
 
 | Area | Content |
 |------|---------|
-| Header | Theme toggle (Dark / Light / System) · live indicator: a moving heartbeat trace, a beacon that pulses on every 15 s sync and ripples on every real-time event, and the link state (Real-Time / Reconnecting / Polling / Connection Lost) |
-| KPI tiles | Noise reduction · alarms 24 h · open incidents (critical, coordinated) · devices offline · open maintenance tasks |
-| Signal vs. Noise band | Flow: received → suppressed → incidents → coordinated; suppression reasons; alarms by type; **API health** (alarms/15 min, calls/hour, latency, errors, last call) |
+| Header | Theme toggle (Dark default / Light) Â· live indicator: a moving heartbeat trace, a beacon that pulses on every 15 s sync and ripples on every real-time event, and the link state (Real-Time / Reconnecting / Polling / Connection Lost) |
+| KPI tiles | Noise reduction Â· alarms 24 h Â· open incidents (critical, coordinated) Â· devices offline Â· open maintenance tasks |
+| Sites and Device Health | 12 sites in 4 state columns; one dot per device; risk score; offline sites highlighted |
 | Open Security Incidents | Fixed height, scrolls; coordinated parents with their children; Escalated tag; **playbook progress pill**; expandable summary + **playbook checklist** (complete, skip with reason, undo); **Avg. Time to Acknowledge**; *View All in ServiceNow* |
 | Live Alarm Feed | Fixed height, scrolls; filters for site, outcome and alarm type; suppression reason per alarm |
-| Sites and Device Health | 12 sites in 4 state columns; one dot per device; risk score; offline sites highlighted |
-| Demo controls (admin) | Normal day · dock door · data center attack (creates a coordinated intrusion) · device outage · recover · Load Sample History · Reset Demo |
+| Demo controls (admin) | Normal day Â· dock door Â· data center attack (creates a coordinated intrusion) Â· device outage Â· recover Â· **Live Feed** (a batch every 10 s until stopped: noise every tick, a new incident about every 20 s, a coordinated intrusion every 2 min) Â· Load Sample History Â· Reset Demo |
 
 ## Accessibility and themes
 
 | Area | What was done | How it is checked |
 |------|---------------|-------------------|
-| Themes | Dark (SOC default), Light, and System (follows `prefers-color-scheme`). All colors are tokens; the choice is remembered per browser (storage errors are handled). | `test/unit/theme.test.mts` |
-| Contrast | Every text color on every surface ≥ **4.5:1** (WCAG 2.1 AA), button text ≥ 4.5:1, focus ring ≥ 3:1, in **both** themes | `test/unit/a11y-contrast.test.mts` reads the tokens from `app.css` and fails the build on a regression |
+| Themes | Dark (SOC default) and Light. All colors are tokens; the choice is remembered per browser (storage errors are handled). | `test/unit/theme.test.mts` |
+| Contrast | Every text color on every surface â‰¥ **4.5:1** (WCAG 2.1 AA), button text â‰¥ 4.5:1, focus ring â‰¥ 3:1, in **both** themes | `test/unit/a11y-contrast.test.mts` reads the tokens from `app.css` and fails the build on a regression |
 | Keyboard | Skip link; incident rows and alarm feed items open with **Enter**; visible `:focus-visible` ring; expanders are real buttons with `aria-expanded` / `aria-controls` | manual + review |
 | Screen readers | `h1`/`h2` structure, `scope="col"` headers, labelled rows and filters, `role="status"` + `aria-live` on the live indicator and demo log, `role="progressbar"` for playbook progress, `role="alert"` for errors | manual + review |
 | Motion | `prefers-reduced-motion` stops the heartbeat trace and pulses | CSS |
@@ -212,12 +211,12 @@ Detection is half the job; a SOC is judged on **consistent response**. Every new
 
 | Method | Path | Role | Purpose |
 |--------|------|------|---------|
-| POST | `/alarms[?mode=async]` | integration / admin | 1–200 alarms. Sync: correlation result per alarm. Async: `202`, correlated in the background. |
+| POST | `/alarms[?mode=async]` | integration / admin | 1â€“200 alarms. Sync: correlation result per alarm. Async: `202`, correlated in the background. |
 | POST | `/ingest/{format}` | integration / admin | Native events: `access-control`, `vms`, `contact-id` (adapters convert them to alarms). **HMAC signature policy applies** (below). |
-| POST | `/heartbeats` | integration / admin | 1–500 heartbeats; recovers devices; ignores stale heartbeats |
+| POST | `/heartbeats` | integration / admin | 1â€“500 heartbeats; recovers devices; ignores stale heartbeats |
 | POST | `/health-check` | integration / admin | Runs the device health check now |
 | GET | `/dashboard` | operator | All dashboard data in one call (incl. playbook steps and MTTA) |
-| POST | `/incidents/{incident}/steps/{step}` | operator | `{ "action": "done" \| "skipped" \| "pending", "note": "..." }` — a note is required to skip |
+| POST | `/incidents/{incident}/steps/{step}` | operator | `{ "action": "done" \| "skipped" \| "pending", "note": "..." }` â€” a note is required to skip |
 | POST | `/demo/outage` | admin / integration | Simulates devices that stopped sending heartbeats |
 | POST | `/demo/history` | admin | Loads ~23 h of sample history through the engine |
 | POST | `/demo/reset` | admin | Deletes alarms, incidents, tasks, test devices, ingest log; keeps configuration |
@@ -253,9 +252,9 @@ X-Sentinel-Signature: sha256=<hex HMAC-SHA256(secret, timestamp + "." + raw body
 
 | Property | Default | Meaning |
 |----------|---------|---------|
-| `x_2362746_sentinel.webhook.signature_mode` | `optional` | `off` · `optional` (check when signed) · `required` (every request signed and fresh) |
+| `x_2362746_sentinel.webhook.signature_mode` | `optional` | `off` Â· `optional` (check when signed) Â· `required` (every request signed and fresh) |
 | `x_2362746_sentinel.webhook.replay_window_seconds` | `300` | Timestamps older or newer than this are refused (`401`) |
-| `x_2362746_sentinel.webhook.secret` | — | **Not in source control.** Created per instance by an admin (private, admin-only). |
+| `x_2362746_sentinel.webhook.secret` | â€” | **Not in source control.** Created per instance by an admin (private, admin-only). |
 
 * Constant-time comparison; the timestamp is inside the signature, so an old signature cannot be re-used with a new time. Replays inside the window cannot create a second incident (`external_event_id` de-duplication).
 * Refusals are written to the Ingest Log with status `401` and the reason.
@@ -266,7 +265,7 @@ X-Sentinel-Signature: sha256=<hex HMAC-SHA256(secret, timestamp + "." + raw body
 
 | Feature | How |
 |---------|-----|
-| SLAs (24×7) | P1 response 15 min, P2 response 30 min, P1 resolution 4 h |
+| SLAs (24Ã—7) | P1 response 15 min, P2 response 30 min, P1 resolution 4 h |
 | Notification | Email to the assignment group when an incident is created as, or escalated to, P1 (includes the summary) |
 | Data retention | Table Cleaner: suppressed alarms after 90 days, ingest log after 30 days |
 | CMDB | Business rule + cross-scope privileges keep one `cmdb_ci_hardware` CI per device |
@@ -280,24 +279,24 @@ Six test layers, from fastest to most real:
 
 | Layer | Command | What it proves | Result |
 |-------|---------|----------------|--------|
-| **Unit** (Node, no instance) | `npm test` | Pure rules: correlation, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, contrast, secret scanner | **235 passing** (unit + contract) |
+| **Unit** (Node, no instance) | `npm test` | Pure rules: correlation, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, contrast, secret scanner | **242 passing** (unit + contract) |
 | **Contract** (Node) | `npm run test:contract` | Recorded vendor payloads map to the alarm contract; every field the React client reads is required by the `/dashboard` JSON schema | included above |
-| **Coverage gate** | `npm run test:coverage` | Lines ≥ 90 %, functions ≥ 85 %, branches ≥ 80 % on the pure modules, or CI fails | **98.7 % lines** |
-| **Build** | `npm run build` | Type check, Fluent validation, React bundle | ✅ |
+| **Coverage gate** | `npm run test:coverage` | Lines â‰¥ 90 %, functions â‰¥ 85 %, branches â‰¥ 80 % on the pure modules, or CI fails | **98.7 % lines** |
+| **Build** | `npm run build` | Type check, Fluent validation, React bundle | âœ… |
 | **ATF** on the instance (rolled back) | `npm run test:atf` | Correlation end to end, advanced correlation, health, integrations + CMDB, REST validation, 403 without a role, operator ACLs, **response playbooks**, **webhook signatures** | **9 tests, 73 checks** |
 | **Post-deploy smoke** (live HTTP) | `npm run test:smoke` | Real auth, ACLs and routing; live `/dashboard` against the client contract; signed / wrong-key / stale webhooks | **9/9** |
 | Load test | `npm run test:load -- --alarms 2000 --batch 100` | Throughput and latency | below |
 
 > The smoke test earned its place on day one: on the instance, `request.body.dataString` can be read only once, so the first version of the signature check (which read it before the parser) broke signed ingestion. Mock-based tests could not see it; the live check did. The ATF mocks now use a read-once body too. ([ADR 0009](docs/adr/0009-test-layers-and-post-deploy-smoke.md))
 
-**Measured on the PDI** (batches of 100, one client): sync **~37 alarms/s** (≈2.7 s per batch, full correlation); async **~99 alarms/s** accepted (≈1 s per batch, `202`), background correlation of 300 alarms in ~15 s.
+**Measured on the PDI** (batches of 100, one client): sync **~37 alarms/s** (â‰ˆ2.7 s per batch, full correlation); async **~99 alarms/s** accepted (â‰ˆ1 s per batch, `202`), background correlation of 300 alarms in ~15 s.
 
 | Workflow | Trigger | Does |
 |----------|---------|------|
-| **CI** | every push and PR | secret scan → unit + contract tests (JUnit report) → coverage gates (summary + lcov artifact) → build |
-| **Deploy and ATF** | push to `main`, manual, weekday nights | tests → build → wake PDI → `now-sdk install` → ATF suite → smoke test. Skips with a notice until the instance secrets are set. |
+| **CI** | every push and PR | secret scan â†’ unit + contract tests (JUnit report) â†’ coverage gates (summary + lcov artifact) â†’ build |
+| **Deploy and ATF** | push to `main`, manual, weekday nights | tests â†’ build â†’ wake PDI â†’ `now-sdk install` â†’ ATF suite â†’ smoke test. Skips with a notice until the instance secrets are set. |
 | **Secret Scan** | every push and PR, weekly | gitleaks over the **full history** + the project scanner |
-| **Release** | tag `vX.Y.Z` | version check → tests → build → GitHub Release with the app package, checksum and changelog notes |
+| **Release** | tag `vX.Y.Z` | version check â†’ tests â†’ build â†’ GitHub Release with the app package, checksum and changelog notes |
 
 Failures open a GitHub issue (closed automatically on recovery) and can post to Slack or Teams. Details: [docs/CI-CD.md](docs/CI-CD.md).
 
@@ -305,10 +304,10 @@ Failures open a GitHub issue (closed automatically on recovery) and can post to 
 
 The repository is public, so secrets are kept out by **four independent layers**:
 
-1. **Design** — the webhook secret and instance credentials live only on the instance or in GitHub Actions secrets; local scripts read them from the environment or a git-ignored `.env.local` ([.env.example](.env.example) shows the names).
-2. **Pre-commit hook** — `.githooks/pre-commit` runs `scripts/check-secrets.mjs --staged` and blocks the commit (installed by `npm install`).
-3. **CI** — the same scanner on every push, plus **gitleaks over every commit in history** ([.gitleaks.toml](.gitleaks.toml) adds ServiceNow rules: credentialed instance URLs, `SN_PASSWORD`-style assignments, session cookies).
-4. **GitHub** — secret scanning and push protection are enabled on the repository.
+1. **Design** â€” the webhook secret and instance credentials live only on the instance or in GitHub Actions secrets; local scripts read them from the environment or a git-ignored `.env.local` ([.env.example](.env.example) shows the names).
+2. **Pre-commit hook** â€” `.githooks/pre-commit` runs `scripts/check-secrets.mjs --staged` and blocks the commit (installed by `npm install`).
+3. **CI** â€” the same scanner on every push, plus **gitleaks over every commit in history** ([.gitleaks.toml](.gitleaks.toml) adds ServiceNow rules: credentialed instance URLs, `SN_PASSWORD`-style assignments, session cookies).
+4. **GitHub** â€” secret scanning and push protection are enabled on the repository.
 
 Details and the incident procedure (rotate first, then clean history): [SECURITY.md](SECURITY.md).
 
@@ -333,7 +332,7 @@ This project uses **no paid AI**, and **no AI at runtime by default**.
 | **LLM incident summary** (rewrite the rule-based text) | More natural language; can mention context the rules do not | Cost per call; data leaves the instance (unless self-hosted / Now Assist); non-deterministic text; must never add facts (prompt forbids it, but it needs review) |
 | **Now Assist skill** (`NowAssistSkillConfig` in the SDK) | Native, governed, data stays in the ServiceNow trust boundary | Paid license (Pro Plus / Enterprise Plus); not on PDIs |
 | **Anomaly detection on alarm rates** (per device / site / hour) | Finds unusual patterns that fixed thresholds miss | Needs weeks of history; false positives at first; explainability for operators |
-| **Predictive Intelligence: similar incidents** | "This looks like SSI0001042 last month — resolved by…" | Needs training data; limited on PDIs; model upkeep |
+| **Predictive Intelligence: similar incidents** | "This looks like SSI0001042 last month â€” resolved byâ€¦" | Needs training data; limited on PDIs; model upkeep |
 | **Auto-tuning of thresholds** (suggest new rule values from history) | Less manual tuning, lower noise | A human must approve every change; a bad suggestion can hide real events |
 | **Natural-language search** ("forced doors at data centers this week") | Faster investigation | Must translate to safe, scoped queries; ACLs must still apply |
 | **Video/vision triage** (classify motion as person / vehicle / animal) | Big noise reduction for camera alarms | Heavy compute; privacy rules for video; usually done in the VMS, not in ServiceNow |
@@ -345,16 +344,16 @@ This project uses **no paid AI**, and **no AI at runtime by default**.
 
 | Item | Status |
 |------|--------|
-| Coordinated intrusion, escalation, schedules, maintenance windows, flapping, site risk, merge guard, async mode | ✅ Implemented + ATF |
-| Response playbooks (SOP steps, audit trail, MTTA) and HMAC webhook signatures | ✅ Implemented + unit + ATF + smoke |
-| Dark / light / system themes, WCAG AA contrast, keyboard and screen-reader support | ✅ Implemented + contrast test |
-| Secret scanning (pre-commit, CI, gitleaks history, GitHub push protection), SemVer releases | ✅ Implemented |
-| Vendor adapters, ingest log, API health, stale heartbeats, CMDB sync, SLAs, P1 email, table cleaner, real-time dashboard, typed REST handlers | ✅ Implemented (+ unit / ATF tests) |
-| Rule-based summary; optional LLM hook | ✅ Implemented (LLM off by default) |
-| REST rate limiting | 📄 Documented: use a *Rate Limit Rule* for the `integration` role on the SN Sentinel API (left out so a misconfigured limit cannot block the demo) |
-| OAuth 2.0 / mTLS for integrations | 📄 Documented next step ([docs/WEBHOOK-SECURITY.md](docs/WEBHOOK-SECURITY.md)): OAuth client credentials per integration instead of Basic auth; HMAC signatures stay as the body-integrity layer |
-| Configurable Workspace (UI Builder) | 📄 Documented next step: list + record pages and the alarm timeline in a SOC workspace |
-| On-call scheduling, domain separation, Now Assist | 📄 Need plugins or licenses not available on a PDI |
+| Coordinated intrusion, escalation, schedules, maintenance windows, flapping, site risk, merge guard, async mode | âœ… Implemented + ATF |
+| Response playbooks (SOP steps, audit trail, MTTA) and HMAC webhook signatures | âœ… Implemented + unit + ATF + smoke |
+| Dark / light / system themes, WCAG AA contrast, keyboard and screen-reader support | âœ… Implemented + contrast test |
+| Secret scanning (pre-commit, CI, gitleaks history, GitHub push protection), SemVer releases | âœ… Implemented |
+| Vendor adapters, ingest log, API health, stale heartbeats, CMDB sync, SLAs, P1 email, table cleaner, real-time dashboard, typed REST handlers | âœ… Implemented (+ unit / ATF tests) |
+| Rule-based summary; optional LLM hook | âœ… Implemented (LLM off by default) |
+| REST rate limiting | ðŸ“„ Documented: use a *Rate Limit Rule* for the `integration` role on the SN Sentinel API (left out so a misconfigured limit cannot block the demo) |
+| OAuth 2.0 / mTLS for integrations | ðŸ“„ Documented next step ([docs/WEBHOOK-SECURITY.md](docs/WEBHOOK-SECURITY.md)): OAuth client credentials per integration instead of Basic auth; HMAC signatures stay as the body-integrity layer |
+| Configurable Workspace (UI Builder) | ðŸ“„ Documented next step: list + record pages and the alarm timeline in a SOC workspace |
+| On-call scheduling, domain separation, Now Assist | ðŸ“„ Need plugins or licenses not available on a PDI |
 
 ---
 
@@ -376,7 +375,7 @@ On the instance: create `sentinel.integration` (web service access only) with ro
 ```powershell
 npm run sim:test-login        # checks the integration login
 npm run sim:win               # demo story through the API
-npm run sim:win -- health     # two devices go silent → maintenance tasks
+npm run sim:win -- health     # two devices go silent â†’ maintenance tasks
 npm run sim:win -- webhook    # signed vendor events (set SN_WEBHOOK_SECRET)
 npm run test:atf              # ATF suite (SN_INSTANCE_URL, SN_USER, SN_PASSWORD)
 npm run test:smoke            # live checks (SN_INSTANCE_URL + SN_AUTH_ALIAS=pdi, or SN_USER/SN_PASSWORD)

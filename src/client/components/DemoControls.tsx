@@ -1,13 +1,42 @@
-import React, { useState } from 'react'
-import { api } from '../services/api'
+import React, { useEffect, useRef, useState } from 'react'
+import { api, SiteRow } from '../services/api'
 import { scenarios, ALL_DEVICES, SILENT_DEVICES } from '../services/scenarios'
+import { liveBatch, LiveDevice, LIVE_INTERVAL_MS } from '../services/live'
 
-interface Props { onDone: () => void }
+interface Props { onDone: () => void; sites: SiteRow[] }
 
-export default function DemoControls({ onDone }: Props) {
+export default function DemoControls({ onDone, sites }: Props) {
     const [busy, setBusy] = useState('')
     const [log, setLog] = useState<string[]>([])
+    const [live, setLive] = useState(false)
+    const [ticks, setTicks] = useState(0)
     const add = (line: string) => setLog((l) => [line, ...l].slice(0, 8))
+
+    // Latest device list for the live feed (the dashboard reloads in real time).
+    const devices = useRef<LiveDevice[]>([])
+    devices.current = sites.flatMap((s) => s.devices.map((d) => ({ device_id: d.device_id, device_type: d.device_type, site: s.name, status: d.status })))
+
+    // Live feed: one batch now, then one every 10 s until stopped. Stops on the first error.
+    useEffect(() => {
+        if (!live) return
+        let tick = 0
+        let stopped = false
+        const send = async () => {
+            tick++
+            setTicks(tick)
+            const b = liveBatch(tick, devices.current)
+            if (b.alarms.length === 0) return
+            try {
+                const r = await api.postAlarms(b.alarms)
+                if (!stopped) add(`● Live #${tick}: ${b.story} — ${r.summary.received} alarms → ${r.summary.incidents_created} new incident(s), ${r.summary.suppressed} suppressed`)
+            } catch (e: any) {
+                if (!stopped) { add(`✖ Live Feed stopped: ${e.message}`); setLive(false) }
+            }
+        }
+        void send()
+        const t = setInterval(() => void send(), LIVE_INTERVAL_MS)
+        return () => { stopped = true; clearInterval(t) }
+    }, [live])
 
     const run = async (name: string, fn: () => Promise<string>) => {
         setBusy(name)
@@ -51,6 +80,11 @@ export default function DemoControls({ onDone }: Props) {
         ['4. Device Outage', outage],
         ['5. Devices Recover', recover],
     ]
+    const toggleLive = () => {
+        if (live) add(`■ Live Feed stopped after ${ticks} batch(es)`)
+        else add('▶ Live Feed started: a batch every 10 seconds. Click again to stop.')
+        setLive(!live)
+    }
 
     return (
         <div className="panel demo">
@@ -59,6 +93,10 @@ export default function DemoControls({ onDone }: Props) {
                 {buttons.map(([label, fn]) => (
                     <button key={label} disabled={!!busy} onClick={fn}>{busy && label.includes(busy.split(' ')[0]) ? 'Sending…' : label}</button>
                 ))}
+                <button className={live ? 'live-on' : ''} onClick={toggleLive} aria-pressed={live}
+                    title="Sends a small batch of sample alarms every 10 seconds; a new incident appears about every 20 seconds">
+                    {live ? <><span className="live-dot" aria-hidden="true" /> Stop Live Feed · #{ticks}</> : '6. Start Live Feed (Every 10s)'}
+                </button>
                 <button className="secondary" disabled={!!busy} onClick={history}>{busy === 'Load Sample History' ? 'Loading… (about 10s)' : 'Load Sample History'}</button>
                 <button className="danger" disabled={!!busy} onClick={reset}>Reset Demo</button>
             </div>

@@ -20,7 +20,7 @@ export interface IncidentRow {
 }
 export type StepState = 'pending' | 'done' | 'skipped'
 export interface StepRow { sys_id: string; order: number; step: string; state: StepState; completed_by: string; completed_at: string; note: string }
-export interface DeviceRow { sys_id: string; name: string; device_id: string; type: string; status: string; location: string; last_heartbeat: string }
+export interface DeviceRow { sys_id: string; name: string; device_id: string; type: string; device_type: string; status: string; location: string; last_heartbeat: string }
 export interface SiteRow { sys_id: string; name: string; code: string; city: string; state: string; security_level: string; risk_score: number; open_incidents: number; alarms_24h: number; devices: DeviceRow[] }
 export interface AlarmRow { sys_id: string; number: string; type: string; alarm_type: string; device: string; site: string; site_id: string; state: string; suppression_reason: string; incident: string; event_time: string }
 export interface Dashboard {

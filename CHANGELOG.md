@@ -5,6 +5,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
+### Added
+
+- **Live Feed** demo control (button 6): sends a small batch of sample alarms every 10 seconds until clicked again. Background noise every batch, a held door (P3) and a forced door (P1) in turn, and a badge attack + forced door (coordinated intrusion) every 2 minutes; stops on the first error. Unit tested.
+- Dashboard device rows carry the device type code (used by the live feed).
+
+### Changed
+
+- Dashboard layout: **Sites and Device Health** moved up to the second row; the Signal vs. Noise / By Alarm Type / API Health band was removed from the dashboard (the data stays in the API and the Ingest Log).
+- Themes: Dark (default) and Light only; the System option was removed.
+
+### Removed
+
+- The Refresh button: the dashboard already updates in real time (AMB) with a 15-second sync.
+
 ## [1.0.0] - 2026-12-18
 
 First public release.
@@ -28,5 +44,6 @@ First public release.
 
 - Signed webhook requests were refused because the platform request body is a read-once stream; handlers now read the body once (found by the post-deploy smoke test).
 
-[Unreleased]: https://github.com/droman892/sn-sentinel/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/droman892/sn-sentinel/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/droman892/sn-sentinel/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/droman892/sn-sentinel/releases/tag/v1.0.0

@@ -10,7 +10,7 @@ export const SILENT_DEVICES = [DEV.dcFence, DEV.cltYardCam]
 
 const uuid = () => (crypto as any).randomUUID ? (crypto as any).randomUUID() : String(Date.now()) + Math.random()
 export const utc = (secondsAgo = 0) => new Date(Date.now() - secondsAgo * 1000).toISOString().replace('T', ' ').slice(0, 19)
-const a = (device_id: string, alarm_type: string, secondsAgo: number, severity = 3, extra: object = {}) =>
+export const a = (device_id: string, alarm_type: string, secondsAgo: number, severity = 3, extra: object = {}) =>
     ({ external_event_id: 'DASH-' + uuid(), device_id, alarm_type, severity, event_time: utc(secondsAgo), source: 'sn-sentinel-dashboard', ...extra })
 
 export const scenarios = {

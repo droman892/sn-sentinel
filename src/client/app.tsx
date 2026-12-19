@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { api, Dashboard } from './services/api'
 import { watch, LinkState } from './services/realtime'
 import KpiTiles from './components/KpiTiles'
-import SignalBand from './components/SignalBand'
 import IncidentTable from './components/IncidentTable'
 import SiteHealth from './components/SiteHealth'
 import RecentAlarms from './components/RecentAlarms'
@@ -68,7 +67,6 @@ export default function App() {
                 <div className="top-right">
                     <LiveIndicator state={link} syncCount={syncCount} eventCount={eventCount} lastEventMs={lastEventMs} lastSyncMs={lastSyncMs} error={!!error} />
                     <ThemeToggle />
-                    <button className="ghost" onClick={() => void load()}>Refresh</button>
                 </div>
             </header>
 
@@ -78,13 +76,12 @@ export default function App() {
             {data && (
                 <main id="main" tabIndex={-1}>
                     <KpiTiles k={data.kpis} />
-                    <SignalBand k={data.kpis} types={data.alarms_by_type} reasons={data.suppression_reasons || {}} health={data.api_health} />
+                    <SiteHealth sites={data.sites} totalDevices={data.totals.devices} />
                     <div className="row two equal">
                         <IncidentTable rows={data.open_incidents} total={data.totals.open_incidents} mttaMinutes={data.mtta_minutes} onChanged={() => void load()} />
                         <RecentAlarms rows={data.recent_alarms} />
                     </div>
-                    <SiteHealth sites={data.sites} totalDevices={data.totals.devices} />
-                    {data.is_admin && <DemoControls onDone={() => void load()} />}
+                    {data.is_admin && <DemoControls onDone={() => void load()} sites={data.sites} />}
                 </main>
             )}
         </div>

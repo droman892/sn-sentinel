@@ -11,7 +11,7 @@
             m.query();
             if (m.next()) path = m.getValue('path');
         } catch (e) { /* fall back below */ }
-        return require(path || ('x_2362746_sentinel/sn-sentinel/1.0.0/src/server/' + rel));
+        return require(path || ('x_2362746_sentinel/sn-sentinel/1.1.0/src/server/' + rel));
     }
     var alarmApi = mod('api/alarm-api.ts');
     var hmac = mod('security/hmac.ts');
