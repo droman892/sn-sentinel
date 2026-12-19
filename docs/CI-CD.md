@@ -23,7 +23,7 @@ flowchart LR
 | Workflow | Runs on | Needs instance? | Steps |
 |----------|---------|-----------------|-------|
 | **CI** (`.github/workflows/ci.yml`) | every push and pull request | No | `npm ci` → unit tests (JUnit report) → `now-sdk build` → upload the build package |
-| **Deploy and ATF** (`.github/workflows/deploy.yml`) | push to `main`, manual, weekdays 09:17 UTC | Yes | unit tests → build → wake PDI → `now-sdk install` → ATF suite via the CI/CD API (JUnit report + summary) |
+| **Deploy and ATF** (`.github/workflows/deploy.yml`) | push to `main`, manual, weekdays 09:17 UTC | Yes | unit tests → build → wake PDI → `now-sdk install` → ATF suite via the CI/CD API (JUnit report + summary). **Skipped with a notice** until the instance secrets are set. |
 
 ## Tests
 

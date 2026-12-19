@@ -19,8 +19,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Skip (do not fail) until the instance secrets are configured, so a fresh fork or clone stays green.
+  config:
+    name: Check configuration
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          SN_INSTANCE_URL: ${{ secrets.SN_INSTANCE_URL }}
+          SN_USER: ${{ secrets.SN_USER }}
+          SN_PASSWORD: ${{ secrets.SN_PASSWORD }}
+        run: |
+          if [ -n "$SN_INSTANCE_URL" ] && [ -n "$SN_USER" ] && [ -n "$SN_PASSWORD" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Deploy and ATF skipped: set the repository secrets SN_INSTANCE_URL, SN_USER and SN_PASSWORD (see docs/CI-CD.md)."
+            echo "### Deploy and ATF skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "Set the repository secrets SN_INSTANCE_URL, SN_USER and SN_PASSWORD to deploy to the instance and run ATF (docs/CI-CD.md)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   deploy:
     name: Deploy to instance
+    needs: config
+    if: needs.config.outputs.ready == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: pdi   # optional: add required reviewers to this environment in GitHub settings
@@ -41,17 +65,6 @@ jobs:
 
       - name: Build
         run: npm run build
-
-      - name: Check instance secrets
-        env:
-          SN_INSTANCE_URL: ${{ secrets.SN_INSTANCE_URL }}
-          SN_USER: ${{ secrets.SN_USER }}
-          SN_PASSWORD: ${{ secrets.SN_PASSWORD }}
-        run: |
-          if [ -z "$SN_INSTANCE_URL" ] || [ -z "$SN_USER" ] || [ -z "$SN_PASSWORD" ]; then
-            echo "::error::Set the repository secrets SN_INSTANCE_URL, SN_USER and SN_PASSWORD (see docs/CI-CD.md)."
-            exit 1
-          fi
 
       - name: Wake the instance (PDIs sleep)
         env:
@@ -93,8 +106,8 @@ jobs:
 
   notify:
     name: Notify
-    needs: deploy
-    if: always()
+    needs: [config, deploy]
+    if: always() && needs.config.outputs.ready == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
