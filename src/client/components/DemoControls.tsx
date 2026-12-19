@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { api, SiteRow } from '../services/api'
 import { scenarios, ALL_DEVICES, SILENT_DEVICES } from '../services/scenarios'
-import { liveBatch, LiveDevice, LIVE_INTERVAL_MS } from '../services/live'
+import { liveBatch, planHealth, LiveDevice, LIVE_INTERVAL_MS } from '../services/live'
 
 interface Props { onDone: () => void; sites: SiteRow[] }
 
@@ -25,10 +25,14 @@ export default function DemoControls({ onDone, sites }: Props) {
             tick++
             setTicks(tick)
             const b = liveBatch(tick, devices.current)
-            if (b.alarms.length === 0) return
+            const h = planHealth(tick, devices.current)
             try {
-                const r = await api.postAlarms(b.alarms)
-                if (!stopped) add(`● Live #${tick}: ${b.story} — ${r.summary.received} alarms → ${r.summary.incidents_created} new incident(s), ${r.summary.suppressed} suppressed`)
+                const r = b.alarms.length ? await api.postAlarms(b.alarms) : null
+                const beats = h.recover.concat(h.heartbeat)
+                if (beats.length) await api.postHeartbeats(beats.map((id) => ({ device_id: id })))
+                if (h.silence.length) await api.outage(h.silence)
+                const story = [b.story === 'background noise' && h.story ? '' : b.story, h.story].filter(Boolean).join('; ')
+                if (!stopped) add(`● Live #${tick}: ${story}${r ? ` — ${r.summary.received} alarms → ${r.summary.incidents_created} new incident(s), ${r.summary.suppressed} suppressed` : ''}`)
             } catch (e: any) {
                 if (!stopped) { add(`✖ Live Feed stopped: ${e.message}`); setLive(false) }
             }

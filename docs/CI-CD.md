@@ -31,10 +31,10 @@ flowchart LR
 
 | Layer | Where | Command | What it proves |
 |-------|-------|---------|----------------|
-| Unit + contract (242 tests) | Node.js, no instance | `npm test` | Correlation rules, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, WCAG contrast, secret scanner, LLM prompt/parse, CMDB mapping, health rules, real-time watcher, sample history; vendor payload fixtures; client â†” `/dashboard` schema |
-| Coverage gate | Node.js | `npm run test:coverage` | Lines â‰¥ 90 %, functions â‰¥ 85 %, branches â‰¥ 80 % on the pure modules (currently 98.7 % lines) |
+| Unit + contract (252 tests) | Node.js, no instance | `npm test` | Correlation rules, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, WCAG contrast, secret scanner, LLM prompt/parse, CMDB mapping, health rules, real-time watcher, sample history; vendor payload fixtures; client â†” `/dashboard` schema |
+| Coverage gate | Node.js | `npm run test:coverage` | Lines â‰¥ 90 %, functions â‰¥ 85 %, branches â‰¥ 80 % on the pure modules (currently 98.8 % lines) |
 | Build | Node.js | `npm run build` | TypeScript type check, Fluent metadata validation, React bundle |
-| ATF (9 tests, 73 checks) | On the instance | `npm run test:atf` | Correlation end to end, advanced correlation (coordinated, escalation, schedules, windows, flapping, merge, async), device health, integrations + CMDB, REST validation, 403 without a role, operator ACLs, response playbooks, webhook signatures |
+| ATF (9 tests, 75 checks) | On the instance | `npm run test:atf` | Correlation end to end, advanced correlation (coordinated, escalation, schedules, windows, flapping, merge, async), device health, integrations + CMDB, REST validation, 403 without a role, operator ACLs, response playbooks, webhook signatures |
 | Post-deploy smoke (9 checks) | Live instance over HTTP | `npm run test:smoke` | Real auth, ACLs and routing; live `/dashboard` against the client JSON schema; unsigned / signed / wrong-key / stale webhooks; read-only |
 
 ATF tests run as dedicated test users with the app's roles, and ATF rolls back every record they create.

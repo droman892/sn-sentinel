@@ -15,7 +15,7 @@ export const correlationTest = Test({
 export const healthTest = Test({
     $id: Now.ID['atf_health'],
     name: 'SN Sentinel - Device health end to end',
-    description: 'As an app admin, creates a silent sensor (last heartbeat 30 min ago) at a critical site, a healthy camera and a device in maintenance. Asserts: the sensor goes offline with one High-priority maintenance task, no duplicate on a second check, the healthy and maintenance devices are unchanged, and a heartbeat recovers the sensor and closes its task.',
+    description: 'As an app admin, creates a silent sensor (last heartbeat 30 min ago) at a critical site, a healthy camera and a device in maintenance. Asserts: the sensor goes offline with one High-priority maintenance task, a device that is overdue only because the job ran late stays online in demo mode (no mass outage), no duplicate on a second check, the healthy and maintenance devices are unchanged, and a heartbeat recovers the sensor and closes its task.',
     failOnServerError: true,
 }, (atf) => {
     atf.server.createUser({ $id: Now.ID['atf_health_user'], firstName: 'ATF', lastName: 'Sentinel Admin', roles: [adminRole] })
@@ -77,7 +77,7 @@ export const integrationsTest = Test({
 export const playbooksTest = Test({
     $id: Now.ID['atf_playbooks'],
     name: 'SN Sentinel - Response playbooks',
-    description: 'As an app admin: a new incident gets its playbook steps (lowest order wins; numbering and blank lines removed); completing a step stamps the user and time, sets Acknowledged At and writes a work note; skipping needs a note; unknown actions, foreign steps and closed incidents are refused (400/404/409); reopening clears the stamp; types with no playbook get no steps.',
+    description: 'As an app admin: a new incident gets its playbook steps (lowest order wins; numbering and blank lines removed); completing a step stamps the user and time, sets Acknowledged At and writes a work note; skipping needs a note (REST and form/list edits); unknown actions, foreign steps and closed incidents are refused (400/404/409); reopening clears the stamp; types with no playbook get no steps.',
     failOnServerError: true,
 }, (atf) => {
     atf.server.createUser({ $id: Now.ID['atf_playbooks_user'], firstName: 'ATF', lastName: 'Sentinel Admin', roles: [adminRole] })

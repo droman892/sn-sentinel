@@ -78,7 +78,7 @@ export default function App() {
                     <KpiTiles k={data.kpis} />
                     <SiteHealth sites={data.sites} totalDevices={data.totals.devices} />
                     <div className="row two equal">
-                        <IncidentTable rows={data.open_incidents} total={data.totals.open_incidents} mttaMinutes={data.mtta_minutes} onChanged={() => void load()} />
+                        <IncidentTable rows={data.open_incidents} total={data.totals.open_incidents} />
                         <RecentAlarms rows={data.recent_alarms} />
                     </div>
                     {data.is_admin && <DemoControls onDone={() => void load()} sites={data.sites} />}

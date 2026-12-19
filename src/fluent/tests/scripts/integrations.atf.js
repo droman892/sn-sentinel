@@ -11,7 +11,7 @@
             m.query();
             if (m.next()) path = m.getValue('path');
         } catch (e) { /* fall back below */ }
-        return require(path || ('x_2362746_sentinel/sn-sentinel/1.1.0/src/server/' + rel));
+        return require(path || ('x_2362746_sentinel/sn-sentinel/1.2.0/src/server/' + rel));
     }
     var uid = gs.generateGUID().substring(0, 8);
     function ins(table, values) { var g = new GlideRecord(table); g.initialize(); for (var k in values) g.setValue(k, values[k]); return g.insert(); }

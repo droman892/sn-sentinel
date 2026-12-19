@@ -11,7 +11,7 @@
             m.query();
             if (m.next()) path = m.getValue('path');
         } catch (e) { /* fall back below */ }
-        return require(path || ('x_2362746_sentinel/sn-sentinel/1.1.0/src/server/' + rel));
+        return require(path || ('x_2362746_sentinel/sn-sentinel/1.2.0/src/server/' + rel));
     }
     var api = mod('api/playbook-api.ts');
     var uid = gs.generateGUID().substring(0, 8);
@@ -80,6 +80,17 @@
 
         it('skipping a step without a note is refused (400)', function () {
             expect(call(incId, ids[1], { action: 'skipped' }).status).toBe(400);
+        });
+
+        it('the same rule applies in the form/list: a skip without a note is not saved', function () {
+            var s = new GlideRecord('x_2362746_sentinel_rstep');
+            s.get(ids[1]);
+            s.setValue('state', 'skipped');
+            s.setValue('note', '');
+            s.update();
+            var again = new GlideRecord('x_2362746_sentinel_rstep');
+            again.get(ids[1]);
+            expect(again.getValue('state')).toBe('pending');
         });
 
         it('an unknown action is refused (400)', function () {

@@ -53,6 +53,7 @@ export function recordHeartbeat(payload: HeartbeatPayload): HeartbeatResult {
     }
     const previousStatus = device.getValue('status') as string
     device.setValue('last_heartbeat', beatTime.getValue())
+    device.setValue('demo_silenced', false)
 
     // A device can report itself degraded (for example: camera storage full).
     const next = statusAfterHeartbeat(previousStatus, payload.status)
@@ -70,11 +71,10 @@ export function recordHeartbeat(payload: HeartbeatPayload): HeartbeatResult {
 }
 
 /**
- * Demo mode keep-alive. No real devices are connected, so this simulates the fleet:
- * every healthy device (online, not overdue) gets a fresh heartbeat.
- * A device that went silent (overdue) is not revived: it goes offline and stays offline
- * until it sends a heartbeat again. Note: if the instance sleeps (PDI), all devices become
- * overdue; use Reset Demo to bring them back.
+ * Demo mode keep-alive. No real devices are connected, so this simulates the fleet: every device that is
+ * online or degraded gets a fresh heartbeat, EXCEPT devices a demo outage silenced on purpose (demo_silenced).
+ * Silence is an explicit flag, not "overdue", because a sleeping PDI runs the 5-minute job late: then every
+ * device is overdue at the same moment, and the whole fleet would go offline at once.
  */
 function demoKeepAlive(now: GlideDateTime): number {
     if (gs.getProperty('x_2362746_sentinel.demo_mode', 'false') !== 'true') return 0
@@ -82,13 +82,9 @@ function demoKeepAlive(now: GlideDateTime): number {
     const device = new GlideRecord(T_DEVICE)
     device.addQuery('status', 'IN', 'online,degraded')
     device.addNotNullQuery('last_heartbeat')
+    device.addEncodedQuery('demo_silenced=false^ORdemo_silencedISEMPTY')
     device.query()
     while (device.next()) {
-        // A device that is already overdue "went silent" (for example in the outage demo). Do not revive it.
-        const interval = parseInt(device.getValue('heartbeat_interval') as string, 10) || 300
-        const deadline = new GlideDateTime(device.getValue('last_heartbeat') as string)
-        deadline.addSeconds(interval * MISSED_BEATS_ALLOWED)
-        if (deadline.compareTo(now) < 0) continue
         device.setValue('last_heartbeat', now.getValue())
         device.update()
         n++
@@ -149,6 +145,7 @@ export function simulateSilence(deviceIds: string[], minutesAgo: number): string
         if (!d.get('device_id', deviceIds[i])) continue
         if (d.getValue('status') === 'offline') d.setValue('status', 'online')
         d.setValue('last_heartbeat', when.getValue())
+        d.setValue('demo_silenced', true)
         d.update()
         done.push(deviceIds[i])
     }

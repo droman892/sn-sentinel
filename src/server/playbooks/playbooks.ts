@@ -47,10 +47,19 @@ export function attachPlaybook(current: GlideRecord) {
     }
 }
 
-/** Business rule (before update, Response Step): stamps who handled the step and when. */
+/**
+ * Business rule (before update, Response Step): stamps who handled the step and when.
+ * The same rules as the REST route apply to edits in the form or list: a skip needs a note.
+ */
 export function stampStep(current: GlideRecord, previous: GlideRecord) {
     const state = current.getValue('state')
     if (state === previous.getValue('state')) return
+    const invalid = validateChange(state, current.getValue('note'))
+    if (invalid) {
+        gs.addErrorMessage('Response step not saved: ' + invalid + '.')
+        current.setAbortAction(true)
+        return
+    }
     if (state === 'done' || state === 'skipped') {
         current.setValue('completed_by', gs.getUserID())
         current.setValue('completed_at', new GlideDateTime().getValue())

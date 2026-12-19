@@ -11,7 +11,7 @@
             m.query();
             if (m.next()) path = m.getValue('path');
         } catch (e) { /* fall back below */ }
-        return require(path || ('x_2362746_sentinel/sn-sentinel/1.1.0/src/server/' + rel));
+        return require(path || ('x_2362746_sentinel/sn-sentinel/1.2.0/src/server/' + rel));
     }
     var P = '';
     var health = mod(P + 'health/health.ts');
@@ -36,17 +36,29 @@
     var critical = ins('x_2362746_sentinel_site', { name: 'ATF Critical Site ' + uid, code: 'ATF-C-' + uid, security_level: 'critical' });
     var medium = ins('x_2362746_sentinel_site', { name: 'ATF Medium Site ' + uid, code: 'ATF-M-' + uid, security_level: 'medium' });
     var silentId = 'TEST-ATF-SILENT-' + uid;
-    var silent = ins('x_2362746_sentinel_device', { name: 'ATF Silent Sensor', device_id: silentId, site: critical, device_type: 'intrusion_sensor', status: 'online', heartbeat_interval: 300, last_heartbeat: ago(30) });
+    // demo_silenced = this device really went quiet (in demo mode the keep-alive revives every other device).
+    var silent = ins('x_2362746_sentinel_device', { name: 'ATF Silent Sensor', device_id: silentId, site: critical, device_type: 'intrusion_sensor', status: 'online', heartbeat_interval: 300, last_heartbeat: ago(30), demo_silenced: true });
+    // Overdue only because the scheduled job ran late (sleeping PDI): it must NOT go offline in demo mode.
+    var lateJobId = 'TEST-ATF-LATE-' + uid;
+    var lateJob = ins('x_2362746_sentinel_device', { name: 'ATF Late-Job Camera', device_id: lateJobId, site: medium, device_type: 'camera', status: 'online', heartbeat_interval: 300, last_heartbeat: ago(30) });
+    var originalDemoMode = gs.getProperty('x_2362746_sentinel.demo_mode', 'true');
+    gs.setProperty('x_2362746_sentinel.demo_mode', 'true');
     var healthy = ins('x_2362746_sentinel_device', { name: 'ATF Healthy Camera', device_id: 'TEST-ATF-OK-' + uid, site: medium, device_type: 'camera', status: 'online', heartbeat_interval: 300, last_heartbeat: ago(1) });
     var parked = ins('x_2362746_sentinel_device', { name: 'ATF Parked Reader', device_id: 'TEST-ATF-MNT-' + uid, site: medium, device_type: 'card_reader', status: 'maintenance', heartbeat_interval: 300, last_heartbeat: ago(120) });
 
     describe('SN Sentinel device health', function () {
         var first;
+        afterAll(function () { gs.setProperty('x_2362746_sentinel.demo_mode', originalDemoMode); });
 
         it('marks a device offline after 2 missed heartbeats', function () {
             first = health.runHealthCheck();
             expect(first.newly_offline).toContain(silentId);
             expect(rec('x_2362746_sentinel_device', silent).getValue('status')).toBe('offline');
+        });
+
+        it('demo mode: a late scheduled job does not take a healthy device offline (no mass outage)', function () {
+            expect(first.newly_offline).not.toContain(lateJobId);
+            expect(rec('x_2362746_sentinel_device', lateJob).getValue('status')).toBe('online');
         });
 
         it('opens one maintenance task with High priority at a critical site', function () {
@@ -74,10 +86,11 @@
             expect(openTasks(parked)).toBe(0);
         });
 
-        it('a heartbeat recovers the device and closes its task', function () {
+        it('a heartbeat recovers the device, clears the silenced flag and closes its task', function () {
             var r = health.recordHeartbeat({ device_id: silentId });
             expect(r.status).toBe('recovered');
             expect(rec('x_2362746_sentinel_device', silent).getValue('status')).toBe('online');
+            expect(['0', 'false']).toContain(String(rec('x_2362746_sentinel_device', silent).getValue('demo_silenced')));
             expect(openTasks(silent)).toBe(0);
         });
 

@@ -6,6 +6,7 @@
  *   tick 2, 8, 14, ...  door held open 3 times at one door      -> P3 incident (with playbook)
  *   tick 4, 10, 16, ... forced door                             -> P1 incident (with playbook)
  *   tick 6, 18, 30, ... badge attack, then a forced door        -> coordinated intrusion (P1 parent)
+ * Device health changes now and then, never all at once (see planHealth).
  * Pure (no network), so it is unit tested; the random source is injectable.
  */
 export const LIVE_INTERVAL_MS = 10000
@@ -61,4 +62,30 @@ export function liveBatch(tick: number, devices: LiveDevice[], rand: () => numbe
         }
     }
     return { alarms, story: stories.length ? stories.join('; ') : 'background noise' }
+}
+
+export interface HealthPlan { silence: string[]; recover: string[]; heartbeat: string[]; story: string }
+export const MAX_LIVE_OFFLINE = 3
+
+/**
+ * Sporadic device health for the live feed:
+ *   - every 3rd batch, online devices send a heartbeat (keeps the fleet fresh even if the server job runs late)
+ *   - every 5th batch (from batch 3), ONE random online device goes silent -> offline + maintenance task
+ *     (at most MAX_LIVE_OFFLINE offline at a time)
+ *   - each batch, every offline device has a 35% chance to come back (heartbeat -> recovered, task closed)
+ */
+export function planHealth(tick: number, devices: LiveDevice[], rand: () => number = Math.random): HealthPlan {
+    const offline = devices.filter((d) => d.status === 'offline')
+    const online = devices.filter((d) => d.status === 'online' || d.status === 'degraded')
+    const recover = offline.filter(() => rand() < 0.35).map((d) => d.device_id)
+    const silence: string[] = []
+    if (tick % 5 === 3 && offline.length - recover.length < MAX_LIVE_OFFLINE) {
+        const d = pick(online, rand)
+        if (d) silence.push(d.device_id)
+    }
+    const heartbeat = tick % 3 === 0 ? online.map((d) => d.device_id).filter((id) => silence.indexOf(id) < 0) : []
+    const parts: string[] = []
+    if (silence.length) parts.push(silence[0] + ' went silent')
+    if (recover.length) parts.push(recover.join(', ') + ' back online')
+    return { silence, recover, heartbeat, story: parts.join('; ') }
 }

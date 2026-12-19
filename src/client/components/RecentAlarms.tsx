@@ -31,8 +31,10 @@ export default function RecentAlarms({ rows }: { rows: AlarmRow[] }) {
         <Panel
             className="feed-panel"
             title={<>Live Alarm Feed <span className="muted">{visible.length} of {rows.length}</span></>}
-            right={filtered ? <button className="link-button" onClick={() => { setSite('all'); setOutcome('all'); setType('all') }}>Clear Filters</button> : undefined}
-            footer={<>Latest {rows.length} alarms · <a href={list} target="_blank" rel="noreferrer">View All in ServiceNow ↗</a></>}
+            right={<>
+                {filtered && <button className="link-button" onClick={() => { setSite('all'); setOutcome('all'); setType('all') }}>Clear Filters</button>}
+                <a className="panel-link" href={list} target="_blank" rel="noreferrer">View All ↗</a>
+            </>}
         >
             <div className="filters">
                 <select value={site} onChange={(e) => setSite(e.target.value)} aria-label="Filter by Site">

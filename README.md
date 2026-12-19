@@ -5,9 +5,9 @@
 <a href="https://github.com/droman892/sn-sentinel/actions/workflows/deploy.yml"><img alt="Deploy and ATF" src="https://github.com/droman892/sn-sentinel/actions/workflows/deploy.yml/badge.svg"></a><br>
 <a href="https://github.com/droman892/sn-sentinel/actions/workflows/security.yml"><img alt="Secret Scan" src="https://github.com/droman892/sn-sentinel/actions/workflows/security.yml/badge.svg"></a><br>
 <a href="https://github.com/droman892/sn-sentinel/releases"><img alt="Release" src="https://img.shields.io/github/v/release/droman892/sn-sentinel?sort=semver"></a><br>
-<img alt="Unit and contract tests" src="https://img.shields.io/badge/unit%20%2B%20contract%20tests-242%20passing-brightgreen"><br>
-<img alt="Coverage" src="https://img.shields.io/badge/coverage-98.7%25%20lines%20(gate%2090%25)-brightgreen"><br>
-<img alt="ATF" src="https://img.shields.io/badge/ATF-9%20tests%20%C2%B7%2073%20checks-brightgreen"><br>
+<img alt="Unit and contract tests" src="https://img.shields.io/badge/unit%20%2B%20contract%20tests-252%20passing-brightgreen"><br>
+<img alt="Coverage" src="https://img.shields.io/badge/coverage-98.8%25%20lines%20(gate%2090%25)-brightgreen"><br>
+<img alt="ATF" src="https://img.shields.io/badge/ATF-9%20tests%20%C2%B7%2075%20checks-brightgreen"><br>
 <img alt="Smoke test" src="https://img.shields.io/badge/post--deploy%20smoke-9%2F9-brightgreen"><br>
 <img alt="WCAG" src="https://img.shields.io/badge/WCAG%202.1-AA%20contrast%20(tested)-blue"><br>
 <img alt="ServiceNow SDK" src="https://img.shields.io/badge/ServiceNow%20SDK-4.15-62d84e"><br>
@@ -171,7 +171,7 @@ Detection is half the job; a SOC is judged on **consistent response**. Every new
 
 * **Playbooks are records** (`Response Playbook`): one per incident type, steps one per line, lowest *Order* wins. A SOC lead edits the SOP with no developer and no deployment. Seven baseline SOPs ship with the app (forced door, held door, invalid badge, tamper, motion, device offline, coordinated intrusion).
 * **On insert**, a business rule copies the steps onto the incident as `Response Step` records (numbering and blank lines removed, 20 steps max).
-* **Working a step** (dashboard checkbox, list edit or `POST /incidents/{id}/steps/{step}`): business rules stamp *Completed By* / *Completed At*, update the incident's progress (`2/5`), write a work note (*"Playbook step 2/5 completed by Ana Ruiz: Call the site contact"*), and set **Acknowledged At** on the first handled step.
+* **Working a step** (the incident form's *Response Steps* list or `POST /incidents/{id}/steps/{step}`): business rules stamp *Completed By* / *Completed At*, update the incident's progress (`2/5`), write a work note (*"Playbook step 2/5 completed by Ana Ruiz: Call the site contact"*), and set **Acknowledged At** on the first handled step.
 * **Skipping needs a reason** (auditors ask why). Steps on closed incidents are locked (`409`). Reopening a step clears its stamp.
 * **MTTA** (mean time to acknowledge = first alarm â†’ first handled step) shows on the dashboard; unacknowledged incidents show an amber `0/5` pill.
 * Menu: **Response Playbooks** and **My Pending Playbook Steps**.
@@ -182,7 +182,7 @@ Detection is half the job; a SOC is judged on **consistent response**. Every new
 * Every 5 minutes a scheduled job fires an event; a **Script Action** runs the health module (Scheduled Scripts cannot import modules; Script Actions can).
 * After **2 missed heartbeats** a device goes **offline** and one maintenance task opens (High priority at critical/high sites). A heartbeat brings it **online** and closes the task with a work note.
 * Each device is synced to a **CMDB hardware CI** (name, ID, IP, operational status), so it is visible to impact analysis and asset processes.
-* **Demo mode** (`x_2362746_sentinel.demo_mode`, on): no real devices are connected, so the health check keeps healthy devices alive. Turn it off when real devices send heartbeats.
+* **Demo mode** (`x_2362746_sentinel.demo_mode`, on): no real devices are connected, so the health check keeps every device alive except the ones a demo outage silenced on purpose (*Silenced* flag, cleared by the next heartbeat). A late scheduled job on a sleeping PDI therefore never takes the whole fleet offline. Turn demo mode off when real devices send heartbeats.
 
 ## SOC dashboard
 
@@ -193,9 +193,9 @@ Detection is half the job; a SOC is judged on **consistent response**. Every new
 | Header | Theme toggle (Dark default / Light) Â· live indicator: a moving heartbeat trace, a beacon that pulses on every 15 s sync and ripples on every real-time event, and the link state (Real-Time / Reconnecting / Polling / Connection Lost) |
 | KPI tiles | Noise reduction Â· alarms 24 h Â· open incidents (critical, coordinated) Â· devices offline Â· open maintenance tasks |
 | Sites and Device Health | 12 sites in 4 state columns; one dot per device; risk score; offline sites highlighted |
-| Open Security Incidents | Fixed height, scrolls; coordinated parents with their children; Escalated tag; **playbook progress pill**; expandable summary + **playbook checklist** (complete, skip with reason, undo); **Avg. Time to Acknowledge**; *View All in ServiceNow* |
-| Live Alarm Feed | Fixed height, scrolls; filters for site, outcome and alarm type; suppression reason per alarm |
-| Demo controls (admin) | Normal day Â· dock door Â· data center attack (creates a coordinated intrusion) Â· device outage Â· recover Â· **Live Feed** (a batch every 10 s until stopped: noise every tick, a new incident about every 20 s, a coordinated intrusion every 2 min) Â· Load Sample History Â· Reset Demo |
+| Open Security Incidents | Fixed height, scrolls; filters (search, priority, site, age) with a *# of #* count; coordinated parents with their children; Escalated tag; summary on hover; a row opens the incident (playbook steps are worked there); *View All* |
+| Live Alarm Feed | Fixed height, scrolls; filters for site, outcome and alarm type with a *# of #* count; suppression reason per alarm; *View All* |
+| Demo controls (admin) | Normal day Â· dock door Â· data center attack (creates a coordinated intrusion) Â· device outage Â· recover Â· **Live Feed** (a batch every 10 s until stopped: noise every batch, a new incident about every 20 s, a coordinated intrusion every 2 min, one device going silent about every 50 s and devices coming back at random) Â· Load Sample History Â· Reset Demo |
 
 ## Accessibility and themes
 
@@ -279,11 +279,11 @@ Six test layers, from fastest to most real:
 
 | Layer | Command | What it proves | Result |
 |-------|---------|----------------|--------|
-| **Unit** (Node, no instance) | `npm test` | Pure rules: correlation, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, contrast, secret scanner | **242 passing** (unit + contract) |
+| **Unit** (Node, no instance) | `npm test` | Pure rules: correlation, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, contrast, secret scanner | **252 passing** (unit + contract) |
 | **Contract** (Node) | `npm run test:contract` | Recorded vendor payloads map to the alarm contract; every field the React client reads is required by the `/dashboard` JSON schema | included above |
-| **Coverage gate** | `npm run test:coverage` | Lines â‰¥ 90 %, functions â‰¥ 85 %, branches â‰¥ 80 % on the pure modules, or CI fails | **98.7 % lines** |
+| **Coverage gate** | `npm run test:coverage` | Lines â‰¥ 90 %, functions â‰¥ 85 %, branches â‰¥ 80 % on the pure modules, or CI fails | **98.8 % lines** |
 | **Build** | `npm run build` | Type check, Fluent validation, React bundle | âœ… |
-| **ATF** on the instance (rolled back) | `npm run test:atf` | Correlation end to end, advanced correlation, health, integrations + CMDB, REST validation, 403 without a role, operator ACLs, **response playbooks**, **webhook signatures** | **9 tests, 73 checks** |
+| **ATF** on the instance (rolled back) | `npm run test:atf` | Correlation end to end, advanced correlation, health, integrations + CMDB, REST validation, 403 without a role, operator ACLs, **response playbooks**, **webhook signatures** | **9 tests, 75 checks** |
 | **Post-deploy smoke** (live HTTP) | `npm run test:smoke` | Real auth, ACLs and routing; live `/dashboard` against the client contract; signed / wrong-key / stale webhooks | **9/9** |
 | Load test | `npm run test:load -- --alarms 2000 --batch 100` | Throughput and latency | below |
 

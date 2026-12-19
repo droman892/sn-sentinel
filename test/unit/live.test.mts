@@ -63,3 +63,42 @@ describe('live feed (demo button 6)', () => {
         assert.deepEqual(liveBatch(4, []).alarms, [])
     })
 })
+
+import { planHealth, MAX_LIVE_OFFLINE } from '../../src/client/services/live.ts'
+
+describe('live feed device health (sporadic, never all at once)', () => {
+    const fleet = (offline: string[] = []): LiveDevice[] => Array.from({ length: 20 }, (_, i) => {
+        const id = 'DEV-' + i
+        return { device_id: id, device_type: 'camera', site: 'S' + (i % 4), status: offline.includes(id) ? 'offline' : 'online' }
+    })
+    const always = () => 0      // rand() < 0.35 -> true
+    const never = () => 0.99    // rand() < 0.35 -> false
+
+    test('silences exactly ONE device on batches 3, 8, 13, ...', () => {
+        for (const t of [3, 8, 13]) assert.equal(planHealth(t, fleet(), never).silence.length, 1, `batch ${t}`)
+        for (const t of [1, 2, 4, 5, 6, 7, 9, 10]) assert.equal(planHealth(t, fleet(), never).silence.length, 0, `batch ${t}`)
+    })
+
+    test(`never more than ${MAX_LIVE_OFFLINE} devices offline from the live feed`, () => {
+        assert.equal(planHealth(3, fleet(['DEV-1', 'DEV-2', 'DEV-3']), never).silence.length, 0)
+        assert.equal(planHealth(3, fleet(['DEV-1', 'DEV-2']), never).silence.length, 1)
+    })
+
+    test('offline devices come back now and then (35% chance per batch)', () => {
+        assert.deepEqual(planHealth(1, fleet(['DEV-1', 'DEV-2']), always).recover, ['DEV-1', 'DEV-2'])
+        assert.deepEqual(planHealth(1, fleet(['DEV-1', 'DEV-2']), never).recover, [])
+    })
+
+    test('online devices send heartbeats every 3rd batch, never the one going silent', () => {
+        const p = planHealth(3, fleet(['DEV-0']), never)
+        assert.equal(p.heartbeat.length, 18)
+        assert.ok(!p.heartbeat.includes(p.silence[0]))
+        assert.ok(!p.heartbeat.includes('DEV-0'))
+        assert.deepEqual(planHealth(4, fleet(), never).heartbeat, [])
+    })
+
+    test('story says what changed', () => {
+        assert.match(planHealth(3, fleet(['DEV-9']), always).story, /went silent; DEV-9 back online/)
+        assert.equal(planHealth(1, fleet(), never).story, '')
+    })
+})

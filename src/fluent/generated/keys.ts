@@ -7240,6 +7240,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'a3b8037ce7e843aea05cbc4afc279b66'
+                        key: {
+                            name: 'x_2362746_sentinel_device'
+                            element: 'demo_silenced'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_variable_value'
                         id: 'a42bc25fa0dc4e319504f76b0736b49a'
                         key: {
@@ -8643,6 +8652,14 @@ declare global {
                             }
                             element: 'steps_done'
                             position: '4'
+                        }
+                    },
+                    {
+                        table: 'sys_dictionary'
+                        id: 'cb98f21ed9be428d93143b8ee0ce4ec2'
+                        key: {
+                            name: 'x_2362746_sentinel_device'
+                            element: 'demo_silenced'
                         }
                     },
                     {

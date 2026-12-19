@@ -1,5 +1,5 @@
 import '@servicenow/sdk/global'
-import { Table, StringColumn, ChoiceColumn, ReferenceColumn, DateTimeColumn, IntegerColumn } from '@servicenow/sdk/core'
+import { Table, StringColumn, ChoiceColumn, ReferenceColumn, DateTimeColumn, IntegerColumn, BooleanColumn } from '@servicenow/sdk/core'
 
 // A security device: card reader, door contact, camera, panel or sensor.
 // device_id is the ID that the outside security system (access control, VMS) uses.
@@ -47,6 +47,8 @@ export const x_2362746_sentinel_device = Table({
         }),
         last_heartbeat: DateTimeColumn({ label: 'Last Heartbeat' }),
         heartbeat_interval: IntegerColumn({ label: 'Heartbeat Interval (seconds)', default: '300', min: 30 }),
+        // Demo only: set when a demo outage silences the device, cleared by its next heartbeat.
+        demo_silenced: BooleanColumn({ label: 'Silenced (Demo)', default: false, readOnly: true }),
         ip_address: StringColumn({ label: 'IP Address', maxLength: 45 }),
         // Linked CMDB hardware CI (created and kept in sync by the business rule "Sync device to CMDB").
         configuration_item: ReferenceColumn({ label: 'Configuration Item', referenceTable: 'cmdb_ci', readOnly: true }),

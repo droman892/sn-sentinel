@@ -35,6 +35,7 @@ export function postDemoReset(request: RestRequest, response: RestResponse) {
     while (dev.next()) {
         dev.setValue('status', 'online')
         dev.setValue('last_heartbeat', now)
+        dev.setValue('demo_silenced', false)
         dev.update()
         devicesReset++
     }

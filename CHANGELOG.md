@@ -5,6 +5,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
+### Added
+
+- Live Feed changes device health now and then: one device goes silent about every 50 seconds (at most 3 offline), offline devices come back at random, and the fleet sends heartbeats every 30 seconds.
+- Open Security Incidents filters: search (number or incident), priority, site and age, with a "# of #" count and Clear Filters.
+- "View All" link on the Live Alarm Feed.
+
+### Changed
+
+- Theme button shows "Dark Mode" / "Light Mode" (text only).
+- Open Security Incidents: Alarms, Steps and the expand column removed; a row opens the incident in ServiceNow, where the playbook steps are worked (Response Steps related list).
+- "Open List" renamed "View All"; the footer lines under both list cards were removed.
+- State names in Sites and Device Health are centered.
+
+### Fixed
+
+- In demo mode, all devices could go offline at the same moment when the PDI ran the 5-minute health job late. A demo outage now marks the device explicitly (Silenced), and the keep-alive revives every other device.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added
@@ -44,6 +63,7 @@ First public release.
 
 - Signed webhook requests were refused because the platform request body is a read-once stream; handlers now read the body once (found by the post-deploy smoke test).
 
-[Unreleased]: https://github.com/droman892/sn-sentinel/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/droman892/sn-sentinel/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/droman892/sn-sentinel/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/droman892/sn-sentinel/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/droman892/sn-sentinel/releases/tag/v1.0.0

@@ -37,16 +37,15 @@ Click **3. Data center attack**.
 
 > "Now something real. Six bad badge swipes on the data center mantrap in two minutes, then the server hall door is forced. Each part becomes an incident — and because a badge attack followed by a forced door at the same site matches a *coordinated rule*, SN Sentinel links them under one **P1 Coordinated Intrusion**. The data center has a risk score of 85, so the badge incident was also raised one priority level, and the incident says why."
 
-Click the ▸ arrow on the Coordinated row → read the 3-line summary (what happened, why it matters, next step).
+Hover over the Coordinated row to see the 3-line summary (what happened, why it matters, next step), or click it to open the incident.
 
 Point at the KPI tile: **noise reduction ~90%** — hundreds of alarms, a few dozen incidents.
 
 ## 2:45 — Response playbook (45 seconds)
 
-* In **Open Security Incidents**, point at the amber **0/5** pill: *"Nobody has acknowledged this one yet."*
-* Expand the coordinated intrusion (▸). *"Every incident gets its SOP as a checklist."* Tick step 1. The pill becomes **1/6**, and **Avg. Time to Acknowledge** updates.
-* Click **Skip…** on a step: *"Skipping needs a reason, because an auditor will ask."*
-* Open the incident in ServiceNow: the **Response Steps** related list shows who did each step and when; the work notes have the audit trail.
+* Click the coordinated intrusion row: it opens in ServiceNow.
+* *"Every incident gets its SOP as a checklist."* In the **Response Steps** related list, set step 1 to **Done**. The work notes show who did it and when; **Acknowledged At** is set (that is the MTTA clock).
+* Set a step to **Skipped** without a note: it is refused. *"Skipping needs a reason, because an auditor will ask."*
 * *"The SOC lead edits the SOP as a record. No developer, no deployment."*
 
 ## 3:00 — Rules are configuration (30 seconds)
@@ -69,7 +68,7 @@ Click **5. Devices recover**.
 
 * *"Vendor webhooks are signed with HMAC-SHA256 and a replay window; a changed body or an old request gets a 401."* (Optional: `npm run sim:win -- webhook`.)
 * *"Six test layers. The live smoke test found a platform bug on the first deploy that no mock test could see."*
-* Theme toggle (top right): Dark → Light. *"Both themes pass WCAG AA contrast in CI."*
+* Theme button (top right): Dark Mode → Light Mode. *"Both themes pass WCAG AA contrast in CI."*
 
 
 > "It is a scoped app built entirely with the ServiceNow SDK: Fluent for the metadata, TypeScript modules for the logic, React for this dashboard — updated in real time through the platform's record watcher. One command builds and deploys it; 141 unit tests and an ATF suite run in GitHub Actions. Some choices:
@@ -80,7 +79,7 @@ Click **5. Devices recover**.
 
 ## Optional — Live Feed (any time)
 
-Click **6. Start Live Feed**. While you talk, a batch arrives every 10 seconds: noise is suppressed, a new incident appears about every 20 seconds, and a coordinated intrusion appears every 2 minutes. Click **Stop Live Feed** when you are done.
+Click **6. Start Live Feed**. While you talk, a batch arrives every 10 seconds: noise is suppressed, a new incident appears about every 20 seconds, a coordinated intrusion appears every 2 minutes, and now and then one device goes offline and later comes back. Click **Stop Live Feed** when you are done.
 
 ## 5:00 — Close
 
