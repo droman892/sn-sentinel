@@ -33,7 +33,7 @@ SN Sentinel connects those systems to ServiceNow, groups related alarms with con
 5. [SOC dashboard](#soc-dashboard)
 6. [Accessibility and themes](#accessibility-and-themes)
 7. [REST API](#rest-api-apix_2362746_sentinelv1sentinel)
-8. [Webhook security (HMAC signatures)](#webhook-security-hmac-signatures)
+8. [Integration security (OAuth 2.0 + HMAC signatures)](#integration-security-oauth-20--hmac-signatures)
 9. [Platform features](#platform-features)
 10. [Testing and CI/CD](#testing-and-cicd)
 11. [Secret protection](#secret-protection)
@@ -103,7 +103,7 @@ sequenceDiagram
     participant BR as Business rules
     participant O as SOC operator (dashboard)
     V->>API: POST event + X-Sentinel-Timestamp + X-Sentinel-Signature
-    API->>API: Basic auth + role Â· HMAC-SHA256 over raw body Â· replay window
+    API->>API: OAuth Bearer token + role Â· HMAC-SHA256 over raw body Â· replay window
     API->>E: adapted alarm (door_forced)
     E->>E: de-duplicate Â· maintenance Â· flapping Â· schedule Â· threshold
     E->>BR: insert Security Incident (P1, site risk, summary)
@@ -241,9 +241,11 @@ Every call writes a row to the **Ingest Log** (caller, counts, status, duration)
 ```
 </details>
 
-## Webhook security (HMAC signatures)
+## Integration security (OAuth 2.0 + HMAC signatures)
 
-Basic auth proves **who** is calling. A signature also proves the body was **not changed** and is **fresh**.
+**OAuth 2.0 client credentials** proves **who** is calling: each vendor system trades its client ID and secret for a 30-minute access token at `/oauth_token.do` and sends `Authorization: Bearer <token>`. The OAuth client acts as `sentinel.integration`, so the API role checks do not change, and one vendor can be revoked by deactivating its client. Setup, Postman and scripts: [docs/OAUTH.md](docs/OAUTH.md). Basic auth stays as a fallback.
+
+A **signature** also proves the body was **not changed** and is **fresh**.
 
 ```
 X-Sentinel-Timestamp: 1798000000
@@ -252,7 +254,7 @@ X-Sentinel-Signature: sha256=<hex HMAC-SHA256(secret, timestamp + "." + raw body
 
 | Property | Default | Meaning |
 |----------|---------|---------|
-| `x_2362746_sentinel.webhook.signature_mode` | `optional` | `off` Â· `optional` (check when signed) Â· `required` (every request signed and fresh) |
+| `x_2362746_sentinel.webhook.signature_mode` | `required` | `off` Â· `optional` (check when signed) Â· `required` (every request signed and fresh) |
 | `x_2362746_sentinel.webhook.replay_window_seconds` | `300` | Timestamps older or newer than this are refused (`401`) |
 | `x_2362746_sentinel.webhook.secret` | â€” | **Not in source control.** Created per instance by an admin (private, admin-only). |
 
@@ -351,7 +353,8 @@ This project uses **no paid AI**, and **no AI at runtime by default**.
 | Vendor adapters, ingest log, API health, stale heartbeats, CMDB sync, SLAs, P1 email, table cleaner, real-time dashboard, typed REST handlers | âœ… Implemented (+ unit / ATF tests) |
 | Rule-based summary; optional LLM hook | âœ… Implemented (LLM off by default) |
 | REST rate limiting | ðŸ“„ Documented: use a *Rate Limit Rule* for the `integration` role on the SN Sentinel API (left out so a misconfigured limit cannot block the demo) |
-| OAuth 2.0 / mTLS for integrations | ðŸ“„ Documented next step ([docs/WEBHOOK-SECURITY.md](docs/WEBHOOK-SECURITY.md)): OAuth client credentials per integration instead of Basic auth; HMAC signatures stay as the body-integrity layer |
+| OAuth 2.0 client credentials for integrations | ✅ Implemented ([docs/OAUTH.md](docs/OAUTH.md)): short-lived Bearer tokens per vendor; Basic auth kept as fallback; HMAC stays as the body-integrity layer |
+| mTLS for integrations | 📄 Documented next step: client certificates per vendor, no API code change |
 | Configurable Workspace (UI Builder) | ðŸ“„ Documented next step: list + record pages and the alarm timeline in a SOC workspace |
 | On-call scheduling, domain separation, Now Assist | ðŸ“„ Need plugins or licenses not available on a PDI |
 
@@ -370,10 +373,12 @@ npm run build
 now-sdk install --auth pdi
 ```
 
-On the instance: create `sentinel.integration` (web service access only) with roles `x_2362746_sentinel.integration` + `snc_basic_auth_api_access`; give yourself `x_2362746_sentinel.admin`; set `sn_atf.runner.enabled = true` for ATF; create the private property `x_2362746_sentinel.webhook.secret` in the app scope ([how](docs/WEBHOOK-SECURITY.md#set-up-the-secret)). Then open **SN Sentinel > SOC Dashboard**, click **Reset Demo** and **Load Sample History**.
+On the instance: create `sentinel.integration` (web service access only) with roles `x_2362746_sentinel.integration` + `snc_basic_auth_api_access`; create the OAuth client for integrations ([docs/OAUTH.md](docs/OAUTH.md#instance-setup-once-per-instance)); give yourself `x_2362746_sentinel.admin`; set `sn_atf.runner.enabled = true` for ATF; create the private property `x_2362746_sentinel.webhook.secret` in the app scope ([how](docs/WEBHOOK-SECURITY.md#set-up-the-secret)). Then open **SN Sentinel > SOC Dashboard**, click **Reset Demo** and **Load Sample History**.
 
 ```powershell
-npm run sim:test-login        # checks the integration login
+npm run sim:test-oauth        # checks the OAuth token + an API call (client ID / secret in the dialog)
+npm run sim:oauth             # demo story through the API with OAuth
+npm run sim:test-login        # checks the Basic auth login (fallback)
 npm run sim:win               # demo story through the API
 npm run sim:win -- health     # two devices go silent â†’ maintenance tasks
 npm run sim:win -- webhook    # signed vendor events (set SN_WEBHOOK_SECRET)
@@ -398,13 +403,14 @@ Each significant decision is recorded as an Architecture Decision Record in [doc
 | [0009](docs/adr/0009-test-layers-and-post-deploy-smoke.md) | Six test layers, including a post-deploy smoke test |
 | [0010](docs/adr/0010-playbooks-as-records.md) | Response playbooks as editable records with per-step audit |
 | [0011](docs/adr/0011-secrets-never-in-the-repo.md) | Secrets never in the repository: four layers of protection |
+| [0012](docs/adr/0012-oauth-client-credentials-for-integrations.md) | OAuth 2.0 client credentials for integrations |
 
 ## Roadmap
 
 | Next | Why |
 |------|-----|
 | Configurable Workspace (UI Builder) for SOC agents | Native agent experience; the dashboard becomes the landing page |
-| OAuth 2.0 client credentials for integrations | Retire Basic auth; HMAC stays for body integrity |
+| mTLS for integrations; CI on OAuth | No secret on the wire; retire Basic auth for the SDK CLI and CI too |
 | Site map / floor-plan view | Operators think in places: devices and alarms on a plan |
 | Video verification link on incidents (VMS clip / thumbnail) | Video check is step 1 of most playbooks |
 | Bi-directional close back to the source system | The alarm also closes in the access control / VMS console |

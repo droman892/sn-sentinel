@@ -5,6 +5,9 @@
  *
  * Usage (PowerShell):
  *   $env:SN_INSTANCE = "https://devXXXXX.service-now.com"
+ *   # OAuth 2.0 client credentials (preferred, docs/OAUTH.md):
+ *   $env:SN_CLIENT_ID = "<client id>"; $env:SN_CLIENT_SECRET = "<client secret>"
+ *   # or Basic auth (fallback):
  *   $env:SN_USER     = "sentinel.integration"
  *   npm run sim -- demo          # full demo story
  *   npm run sim -- noise         # background noise only
@@ -15,11 +18,13 @@
  *   npm run sim -- recover       # the 2 silent devices come back -> tasks close automatically
  *   npm run sim -- webhook       # native vendor events to /ingest/{format}, HMAC-signed when SN_WEBHOOK_SECRET is set
  *
- * The script asks for the password. It does not store it. You can also set $env:SN_PASSWORD.
+ * With Basic auth the script asks for the password (it does not store it), or reads $env:SN_PASSWORD.
+ * Easiest on Windows: npm run sim:win (credential dialog; add -OAuth for client credentials).
  */
 import { randomUUID, createHmac } from 'node:crypto'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { createInterface } from 'node:readline'
+import { integrationAuth } from './lib/auth.mjs'
 
 const BASE = '/api/x_2362746_sentinel/v1/sentinel'
 const API_PATH = BASE + '/alarms'
@@ -96,7 +101,7 @@ async function post(path, payload, auth) {
         headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: auth },
         body: JSON.stringify(payload),
     })
-    if (res.status === 401) throw new Error('401 Unauthorized: ServiceNow did not accept the user name or password for ' + process.env.SN_USER + '.')
+    if (res.status === 401) throw new Error('401 Unauthorized: ServiceNow did not accept the credentials (' + WHO + ').')
     const json = await res.json().catch(() => ({}))
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${JSON.stringify(json).slice(0, 300)}`)
     return json.result || json
@@ -147,8 +152,9 @@ async function recover(auth) {
     for (const r of hb.results) console.log(`  ${r.device_id}  ${r.status === 'recovered' ? c.green('RECOVERED - maintenance task closed') : r.status}`)
 }
 
+let WHO = ''
+
 async function getPassword() {
-    if (process.env.SN_PASSWORD) return process.env.SN_PASSWORD.replace(/[\r\n]+/g, '').trim()
     const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true })
     rl._writeToOutput = (s) => { if (!rl.muted) rl.output.write(s) }
     return new Promise((resolve) => {
@@ -166,7 +172,7 @@ async function send(batch, auth, label) {
         body: JSON.stringify(batch),
     })
     if (res.status === 401) {
-        throw new Error('401 Unauthorized: ServiceNow did not accept the user name or password for ' + process.env.SN_USER + '. Check the password and try again.')
+        throw new Error('401 Unauthorized: ServiceNow did not accept the credentials (' + WHO + '). Check them and try again.')
     }
     const text = await res.text()
     let json
@@ -193,11 +199,15 @@ function total(summaries) {
 
 async function main() {
     const name = (process.argv[2] || 'demo').toLowerCase()
-    if (!process.env.SN_INSTANCE || !process.env.SN_USER) {
-        console.error(c.red('Set $env:SN_INSTANCE and $env:SN_USER first. See the comment at the top of this file.'))
+    const oauth = process.env.SN_CLIENT_ID && process.env.SN_CLIENT_SECRET
+    if (!process.env.SN_INSTANCE || (!oauth && !process.env.SN_USER)) {
+        console.error(c.red('Set $env:SN_INSTANCE and either $env:SN_CLIENT_ID + $env:SN_CLIENT_SECRET (OAuth) or $env:SN_USER. See the comment at the top of this file.'))
         process.exit(1)
     }
-    const auth = 'Basic ' + Buffer.from(`${process.env.SN_USER}:${await getPassword()}`).toString('base64')
+    const login = await integrationAuth(process.env.SN_INSTANCE, process.env, getPassword)
+    const auth = login.header
+    WHO = login.who
+    console.log(c.dim(`Auth: ${login.mode === 'oauth' ? 'OAuth 2.0 client credentials (Bearer token)' : 'Basic'} as ${login.who}`))
     const summaries = []
 
     if (name === 'health') { await health(auth); return }

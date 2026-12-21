@@ -75,7 +75,7 @@ button.danger { background: transparent; border: 1px solid var(--bad); color: va
 @keyframes event-ripple { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(2.8); opacity: 0; } }
 
 /* ---------- KPI tiles ---------- */
-.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 14px; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
 .kpi { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 112px; }
 a.kpi:hover { border-color: var(--accent); text-decoration: none; }
@@ -158,9 +158,15 @@ a.kpi:hover { border-color: var(--accent); text-decoration: none; }
 .count { background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; font-weight: 600; }
 
 /* feed */
-.filters { display: flex; gap: 8px; margin-bottom: 8px; position: sticky; top: 0; background: var(--panel); padding-bottom: 6px; z-index: 1; }
-.filters select { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 13px; flex: 1; min-width: 0; }
-.filters select:focus { outline: 1px solid var(--accent); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; position: sticky; top: 0; background: var(--panel); padding: 3px 0 6px; z-index: 1; }
+.filters select { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 28px 7px 10px; font-size: 13px; flex: 1 1 140px; min-width: 0; text-overflow: ellipsis; }
+.filters option { padding: 4px 18px 4px 10px; }
+/* Focus highlight is drawn INSIDE the border: an outer outline is clipped at the top by the scrolling panel
+   and covered at the bottom by the open option list. The smaller corner radius on focus is intentional. */
+.filters select:focus, .filters select:focus-visible, .filters input[type=search]:focus, .filters input[type=search]:focus-visible {
+    outline: none; border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); border-radius: 4px; }
+/* No rows to filter: the filters are greyed out and cannot be used. */
+.filters select:disabled, .filters input[type=search]:disabled { opacity: .45; cursor: not-allowed; }
 .feed { list-style: none; margin: 0; padding: 0; }
 .feed li { display: grid; grid-template-columns: 76px 1fr auto; gap: 10px; align-items: center; padding: 8px 4px; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); cursor: pointer; font-size: 13px; }
 .feed li:hover { background: var(--panel-2); }
@@ -208,10 +214,26 @@ a.kpi:hover { border-color: var(--accent); text-decoration: none; }
 
 @media (max-width: 1200px) {
     .state-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .kpis { grid-template-columns: repeat(3, 1fr); }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    /* Demo controls: an even grid instead of a ragged wrapped row. */
+    .demo-buttons { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+    .demo-buttons button { width: 100%; }
+    .demo-buttons button.secondary { margin-left: 0; }
     .band { grid-template-columns: 1fr; height: auto; }
     .band-part { border-right: 0; border-bottom: 1px solid var(--line); }
     .row.two.equal { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 700px) {
+    .app { padding: 14px 12px 32px; }
+    .top { flex-wrap: wrap; gap: 10px; }
+    .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi { min-height: 96px; padding: 12px; }
+    .kpi-value { font-size: 26px; }
+    .state-columns { grid-template-columns: 1fr; }
+    .filters select, .filters input[type=search] { flex: 1 1 100%; }
+    .demo-buttons { grid-template-columns: 1fr 1fr; }
+    .demo .panel-title { flex-wrap: wrap; }
 }
 
 /* headings keep the existing visual sizes */
@@ -219,7 +241,7 @@ h1.title { margin: 0; }
 h2.panel-title { margin: 0; }
 .theme-toggle { min-width: 108px; }
 .panel-right { display: flex; gap: 14px; align-items: center; }
-.filters input[type=search] { flex: 1 1 140px; min-width: 120px; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
+.filters input[type=search] { flex: 1 1 140px; min-width: 0; background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 13px; }
 
 /* ---------- response playbooks ---------- */
 .detail { display: grid; gap: 12px; }

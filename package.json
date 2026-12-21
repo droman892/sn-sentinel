@@ -15,6 +15,8 @@
         "sim": "node scripts/simulator.mjs",
         "sim:win": "powershell -ExecutionPolicy Bypass -File scripts/run-sim.ps1",
         "sim:test-login": "powershell -ExecutionPolicy Bypass -File scripts/run-sim.ps1 -TestLogin",
+        "sim:oauth": "powershell -ExecutionPolicy Bypass -File scripts/run-sim.ps1 -OAuth",
+        "sim:test-oauth": "powershell -ExecutionPolicy Bypass -File scripts/run-sim.ps1 -TestLogin -OAuth",
         "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-reporter=spec \"test/unit/*.test.mts\" \"test/contract/*.test.mts\"",
         "test:ci": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=test-results.xml \"test/unit/*.test.mts\" \"test/contract/*.test.mts\"",
         "test:atf": "node scripts/run-atf.mjs",

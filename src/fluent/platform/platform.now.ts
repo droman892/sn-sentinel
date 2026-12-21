@@ -43,7 +43,8 @@ Property({
     name: 'x_2362746_sentinel.webhook.signature_mode',
     type: 'choicelist',
     choices: ['off', 'optional', 'required'],
-    value: 'optional',
+    // Secure by default: every deploy sets required. Use optional only while moving a sender to signing.
+    value: 'required',
     description: 'HMAC-SHA256 signatures on POST /ingest/{format}. off = no check; optional = check when signed; required = every request must be signed and fresh.',
     roles: { read: ['x_2362746_sentinel.admin'], write: ['x_2362746_sentinel.admin'] },
 })

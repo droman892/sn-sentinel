@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react'
-import { IncidentRow, ago, recordUrl, listUrl } from '../services/api'
+import React, { useEffect, useMemo, useState } from 'react'
+import { IncidentRow, SiteRow, ago, recordUrl, listUrl } from '../services/api'
+import { PRIORITY_OPTIONS, siteOptions } from '../services/filter-options'
 import { filterIncidents, isFiltered, NO_FILTER, AGE_OPTIONS, IncidentFilter } from '../services/incident-filters'
 import Panel from './Panel'
 
@@ -15,11 +16,13 @@ function order(rows: IncidentRow[]): { row: IncidentRow; child: boolean }[] {
     return out
 }
 
-export default function IncidentTable({ rows, total }: { rows: IncidentRow[]; total: number }) {
+export default function IncidentTable({ rows, total, sites: allSites }: { rows: IncidentRow[]; total: number; sites: SiteRow[] }) {
     const [f, setF] = useState<IncidentFilter>(NO_FILTER)
     const set = (k: keyof IncidentFilter) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value })
-    const sites = useMemo(() => Array.from(new Set(rows.map((r) => r.site).filter(Boolean))).sort(), [rows])
-    const priorities = useMemo(() => Array.from(new Set(rows.map((r) => r.priority))).sort(), [rows])
+    // Fixed lists: every priority and every site, not only those in the current rows. Incidents carry the site name.
+    const sites = useMemo(() => siteOptions(allSites, 'name'), [allSites])
+    const noData = rows.length === 0
+    useEffect(() => { if (noData) setF(NO_FILTER) }, [noData])
     const visible = useMemo(() => order(filterIncidents(rows, f)), [rows, f])
     const filtered = isFiltered(f)
     const open = (id: string) => window.open(recordUrl('x_2362746_sentinel_incident', id), '_blank')
@@ -33,17 +36,17 @@ export default function IncidentTable({ rows, total }: { rows: IncidentRow[]; to
                 <a className="panel-link" href={list} target="_blank" rel="noreferrer">View All ↗</a>
             </>}
         >
-            <div className="filters">
-                <input type="search" value={f.q} onChange={set('q')} placeholder="Number or Incident" aria-label="Filter by Number or Incident" />
-                <select value={f.priority} onChange={set('priority')} aria-label="Filter by Priority">
+            <div className="filters" title={noData ? 'No open incidents to filter' : undefined}>
+                <input type="search" value={f.q} onChange={set('q')} placeholder="Number or Incident" aria-label="Filter by Number or Incident" disabled={noData} />
+                <select value={f.priority} onChange={set('priority')} aria-label="Filter by Priority" disabled={noData}>
                     <option value="all">All Priorities</option>
-                    {priorities.map((p) => <option key={p} value={p}>P{p}</option>)}
+                    {PRIORITY_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
-                <select value={f.site} onChange={set('site')} aria-label="Filter by Site">
+                <select value={f.site} onChange={set('site')} aria-label="Filter by Site" disabled={noData}>
                     <option value="all">All Sites</option>
-                    {sites.map((s) => <option key={s} value={s}>{s}</option>)}
+                    {sites.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
-                <select value={f.age} onChange={set('age')} aria-label="Filter by Age">
+                <select value={f.age} onChange={set('age')} aria-label="Filter by Age" disabled={noData}>
                     {AGE_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
             </div>

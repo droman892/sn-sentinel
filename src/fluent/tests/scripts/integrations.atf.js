@@ -31,7 +31,14 @@
         return res;
     }
 
+    // Signatures are tested in webhook.atf.js. These adapter tests call the route unsigned, so they run in optional mode.
+    var MODE = 'x_2362746_sentinel.webhook.signature_mode';
+    var originalMode = gs.getProperty(MODE, 'required');
+
     describe('Vendor adapters (POST /ingest/{format})', function () {
+        beforeAll(function () { gs.setProperty(MODE, 'optional'); });
+        // Restore explicitly as well as through ATF rollback, so the property cache never keeps the test value.
+        afterAll(function () { gs.setProperty(MODE, originalMode); });
         it('an access-control DOOR_FORCED_OPEN event becomes an incident', function () {
             var r = call('access-control', { event_id: 'AC-' + uid, door_id: doorId, event_type: 'DOOR_FORCED_OPEN' });
             expect(r.status).toBe(200);

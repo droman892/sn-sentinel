@@ -36,11 +36,11 @@ $sig = 'sha256=' + -join ($hmac.ComputeHash([Text.Encoding]::UTF8.GetBytes("$ts.
 
 | Property | Default | |
 |----------|---------|---|
-| `x_2362746_sentinel.webhook.signature_mode` | `optional` | `off` = no check · `optional` = check when a signature is present · `required` = every request must be signed and fresh |
+| `x_2362746_sentinel.webhook.signature_mode` | `required` | `off` = no check · `optional` = check when a signature is present · `required` = every request must be signed and fresh |
 | `x_2362746_sentinel.webhook.replay_window_seconds` | `300` | allowed clock difference |
 | `x_2362746_sentinel.webhook.secret` | — | the shared secret; **never in source control** |
 
-`optional` lets existing unsigned senders keep working while each vendor is moved to signing. Set `required` when all senders sign.
+Every deploy sets `required`. Set `optional` by hand only while you move an unsigned sender to signing, then set `required` again (the next deploy also does this).
 The mode and window are defined in the app source and return to their defaults on each install; the secret is not part of the app and is kept.
 
 ### Set up the secret
@@ -65,6 +65,6 @@ The secret is a **private, admin-only** system property in the app scope. Create
 | Timestamp outside the window | `401` "replay window" | `401` row |
 | Signed request but no secret configured | `401` | `401` row |
 
-## Next step: OAuth 2.0
+## Caller identity: OAuth 2.0
 
-Replace Basic auth with an OAuth application per integration (client credentials grant): short-lived tokens, per-vendor revocation, no long-lived password. HMAC stays as the body-integrity layer. mTLS is the strongest option where vendors support client certificates.
+Integrations authenticate with OAuth 2.0 client credentials (short-lived tokens, per-vendor revocation, no long-lived password); see [OAUTH.md](OAUTH.md). HMAC stays as the body-integrity layer on top. mTLS is the strongest option where vendors support client certificates.

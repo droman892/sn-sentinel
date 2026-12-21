@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react'
-import { AlarmRow, ago, recordUrl, parseUtc, listUrl } from '../services/api'
+import React, { useEffect, useMemo, useState } from 'react'
+import { AlarmRow, SiteRow, ago, recordUrl, parseUtc, listUrl } from '../services/api'
+import { ALARM_TYPE_OPTIONS, siteOptions } from '../services/filter-options'
 import Panel from './Panel'
 
 const STATE_LABEL: { [k: string]: string } = { new: 'New', correlated: 'Incident', suppressed: 'Noise', duplicate: 'Duplicate', closed: 'Closed' }
@@ -9,13 +10,15 @@ const REASON_LABEL: { [k: string]: string } = { below_threshold: 'Below Threshol
 const OUTCOMES: [string, string][] = [['all', 'All Outcomes'], ['incident', 'Incident'], ['noise', 'Noise']]
 const outcomeOf = (r: AlarmRow) => (r.state === 'correlated' || r.state === 'closed' ? 'incident' : r.state === 'suppressed' ? 'noise' : 'other')
 
-export default function RecentAlarms({ rows }: { rows: AlarmRow[] }) {
+export default function RecentAlarms({ rows, sites: allSites }: { rows: AlarmRow[]; sites: SiteRow[] }) {
     const [site, setSite] = useState('all')
     const [outcome, setOutcome] = useState('all')
     const [type, setType] = useState('all')
 
-    const sites = useMemo(() => uniq(rows.map((r) => [r.site_id, r.site] as [string, string])), [rows])
-    const types = useMemo(() => uniq(rows.map((r) => [r.alarm_type, r.type] as [string, string])), [rows])
+    // Fixed lists: every site and every alarm type, not only those in the current rows. Alarms carry the site sys_id.
+    const sites = useMemo(() => siteOptions(allSites, 'sys_id'), [allSites])
+    const noData = rows.length === 0
+    useEffect(() => { if (noData) { setSite('all'); setOutcome('all'); setType('all') } }, [noData])
 
     const visible = useMemo(() => rows
         .filter((r) => site === 'all' || r.site_id === site)
@@ -36,17 +39,17 @@ export default function RecentAlarms({ rows }: { rows: AlarmRow[] }) {
                 <a className="panel-link" href={list} target="_blank" rel="noreferrer">View All ↗</a>
             </>}
         >
-            <div className="filters">
-                <select value={site} onChange={(e) => setSite(e.target.value)} aria-label="Filter by Site">
+            <div className="filters" title={noData ? 'No alarms to filter' : undefined}>
+                <select value={site} onChange={(e) => setSite(e.target.value)} aria-label="Filter by Site" disabled={noData}>
                     <option value="all">All Sites</option>
                     {sites.map(([id, name]) => <option key={id} value={id}>{name || 'Unknown Site'}</option>)}
                 </select>
-                <select value={outcome} onChange={(e) => setOutcome(e.target.value)} aria-label="Filter by Outcome">
+                <select value={outcome} onChange={(e) => setOutcome(e.target.value)} aria-label="Filter by Outcome" disabled={noData}>
                     {OUTCOMES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
-                <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Filter by Alarm Type">
+                <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Filter by Alarm Type" disabled={noData}>
                     <option value="all">All Alarm Types</option>
-                    {types.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    {ALARM_TYPE_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
             </div>
             {visible.length === 0 && <div className="empty">No alarms match these filters.</div>}
@@ -66,10 +69,4 @@ export default function RecentAlarms({ rows }: { rows: AlarmRow[] }) {
             </ul>
         </Panel>
     )
-}
-
-function uniq(pairs: [string, string][]): [string, string][] {
-    const seen = new Map<string, string>()
-    for (const [k, v] of pairs) if (k && !seen.has(k)) seen.set(k, v)
-    return Array.from(seen.entries()).sort((a, b) => a[1].localeCompare(b[1]))
 }

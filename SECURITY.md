@@ -27,4 +27,4 @@ A documented placeholder can be allow-listed with the comment `secret-scan: allo
 
 ## Integration security
 
-See [docs/WEBHOOK-SECURITY.md](docs/WEBHOOK-SECURITY.md) (HMAC signatures, replay window, rotation, OAuth next step).
+See [docs/OAUTH.md](docs/OAUTH.md) (OAuth 2.0 client credentials for integrations) and [docs/WEBHOOK-SECURITY.md](docs/WEBHOOK-SECURITY.md) (HMAC signatures, replay window, rotation).

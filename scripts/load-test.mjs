@@ -2,20 +2,22 @@
 /**
  * SN Sentinel load test: sends many alarms through POST /alarms and reports throughput and latency.
  *
- * Env: SN_INSTANCE_URL, SN_USER, SN_PASSWORD (integration user is enough)
+ * Env: SN_INSTANCE_URL and either SN_CLIENT_ID + SN_CLIENT_SECRET (OAuth, preferred) or SN_USER + SN_PASSWORD (Basic)
  * Args: --alarms 2000 --batch 100 --concurrency 2 [--async]
  *
  * Uses only TEST- style noise (single invalid_badge per device per batch), so it creates few incidents.
  * Run "Reset Demo" afterwards to remove the alarms.
  */
 import { randomUUID } from 'node:crypto'
+import { integrationAuth, usesOAuth } from './lib/auth.mjs'
 
 const arg = (name, def) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : def }
 const TOTAL = Number(arg('alarms', 2000)), BATCH = Math.min(200, Number(arg('batch', 100))), CONC = Number(arg('concurrency', 2))
 const ASYNC = process.argv.includes('--async')
 const INSTANCE = (process.env.SN_INSTANCE_URL || '').replace(/\/$/, '')
-if (!INSTANCE || !process.env.SN_USER || !process.env.SN_PASSWORD) { console.error('Set SN_INSTANCE_URL, SN_USER, SN_PASSWORD.'); process.exit(2) }
-const AUTH = 'Basic ' + Buffer.from(`${process.env.SN_USER}:${process.env.SN_PASSWORD}`).toString('base64')
+if (!INSTANCE || !(usesOAuth() || (process.env.SN_USER && process.env.SN_PASSWORD))) { console.error('Set SN_INSTANCE_URL and SN_CLIENT_ID + SN_CLIENT_SECRET (or SN_USER + SN_PASSWORD).'); process.exit(2) }
+// One token is enough: a default run takes well under the 30-minute token lifespan.
+const AUTH = (await integrationAuth(INSTANCE)).header
 const DEVICES = ['ACS-HQ-0001', 'ACS-HQ-0004', 'ACS-DC-0001', 'ACS-DAL-0001', 'ACS-DAL-0003', 'ACS-AUS-0001', 'ACS-AUS-0002', 'ACS-HOU-0001',
     'ACS-IND-0001', 'ACS-IND-0003', 'ACS-FWA-0001', 'ACS-EVV-0001', 'ACS-SCL-0001', 'ACS-SFO-0001', 'ACS-SFO-0003', 'ACS-LAX-0001']
 

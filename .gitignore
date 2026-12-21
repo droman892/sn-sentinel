@@ -17,3 +17,10 @@ coverage/
 *.pem
 *.p12
 *.pfx
+
+# Personal demo material (never commit)
+Internal/
+/TODO.md
+/DEMO.md
+/NOTES.md
+*.private.md

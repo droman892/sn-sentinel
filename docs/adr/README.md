@@ -16,5 +16,6 @@ ADRs are immutable once accepted; a later ADR supersedes an earlier one instead 
 | [0009](0009-test-layers-and-post-deploy-smoke.md) | Six test layers, including a post-deploy smoke test | Accepted |
 | [0010](0010-playbooks-as-records.md) | Response playbooks as editable records with per-step audit | Accepted |
 | [0011](0011-secrets-never-in-the-repo.md) | Secrets never in the repository: four layers of protection | Accepted |
+| [0012](0012-oauth-client-credentials-for-integrations.md) | OAuth 2.0 client credentials for integrations | Accepted |
 
 Template: copy [0001](0001-record-architecture-decisions.md) and keep the same headings.
