@@ -1,0 +1,17 @@
+#!/bin/sh
+# Runs before each push, so broken characters never become public on GitHub.
+# Checks every tracked file. If it finds a problem, it repairs the files in the working tree
+# and stops the push. Review the changes, commit them, and push again.
+node scripts/check-secrets.mjs || {
+  echo "Push blocked by the secret scan. See the findings above."
+  exit 1
+}
+if ! node scripts/check-text.mjs; then
+  echo ""
+  echo "Repairing the files automatically..."
+  node scripts/check-text.mjs --fix
+  echo ""
+  echo "Push blocked. The files above are repaired in your working tree."
+  echo "Review them (git diff), commit them, and push again."
+  exit 1
+fi

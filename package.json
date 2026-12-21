@@ -25,6 +25,8 @@
         "test:coverage": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-exclude=\"test/**\" --test-coverage-lines=90 --test-coverage-functions=85 --test-coverage-branches=80 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info \"test/unit/*.test.mts\" \"test/contract/*.test.mts\"",
         "test:smoke": "node scripts/smoke.mjs",
         "secrets:check": "node scripts/check-secrets.mjs",
+        "text:check": "node scripts/check-text.mjs",
+        "text:fix": "node scripts/check-text.mjs --fix",
         "release:notes": "node scripts/release-notes.mjs",
         "prepare": "git config core.hooksPath .githooks || exit 0"
     },

@@ -1,4 +1,4 @@
-﻿# CI/CD
+# CI/CD
 
 Two GitHub Actions workflows build, test and deploy SN Sentinel.
 
@@ -7,11 +7,11 @@ flowchart LR
     PR["Push / pull request<br/>any branch"] --> CI
     MAIN["Push to main<br/>manual run<br/>weekday nights"] --> DEP
     subgraph CI["CI (ci.yml)"]
-        U["141 unit tests<br/>node --test"] --> B["now-sdk build<br/>type check Â· Fluent Â· React"]
+        U["141 unit tests<br/>node --test"] --> B["now-sdk build<br/>type check · Fluent · React"]
         B --> A["Build package<br/>artifact"]
     end
     subgraph DEP["Deploy and ATF (deploy.yml)"]
-        U2["Unit tests + build"] --> W["Wake the PDI"] --> I["now-sdk install"] --> ATF["ATF suite on the instance<br/>7 tests Â· 54 checks"]
+        U2["Unit tests + build"] --> W["Wake the PDI"] --> I["now-sdk install"] --> ATF["ATF suite on the instance<br/>7 tests · 54 checks"]
     end
     CI --> N["Notify"]
     DEP --> N
@@ -22,17 +22,17 @@ flowchart LR
 
 | Workflow | Runs on | Needs instance? | Steps |
 |----------|---------|-----------------|-------|
-| **CI** (`.github/workflows/ci.yml`) | every push and pull request | No | `npm ci` â†’ secret scan â†’ unit + contract tests (JUnit report) â†’ coverage gates (summary + lcov artifact) â†’ `now-sdk build` â†’ upload the build package |
-| **Deploy and ATF** (`.github/workflows/deploy.yml`) | push to `main`, manual, weekdays 09:17 UTC | Yes | unit tests â†’ build â†’ wake PDI â†’ `now-sdk install` â†’ ATF suite via the CI/CD API (JUnit report + summary) â†’ post-deploy smoke test. **Skipped with a notice** until the instance secrets are set. |
+| **CI** (`.github/workflows/ci.yml`) | every push and pull request | No | `npm ci` → secret scan → unit + contract tests (JUnit report) → coverage gates (summary + lcov artifact) → `now-sdk build` → upload the build package |
+| **Deploy and ATF** (`.github/workflows/deploy.yml`) | push to `main`, manual, weekdays 09:17 UTC | Yes | unit tests → build → wake PDI → `now-sdk install` → ATF suite via the CI/CD API (JUnit report + summary) → post-deploy smoke test. **Skipped with a notice** until the instance secrets are set. |
 | **Secret Scan** (`.github/workflows/security.yml`) | every push and pull request, weekly | No | gitleaks over the full history (`.gitleaks.toml`) + `scripts/check-secrets.mjs` |
-| **Release** (`.github/workflows/release.yml`) | tag `vX.Y.Z` | No | tag = `package.json` version â†’ secret scan â†’ tests + coverage gates â†’ build â†’ GitHub Release (zip, checksum, lcov, changelog notes). See [RELEASING.md](RELEASING.md). |
+| **Release** (`.github/workflows/release.yml`) | tag `vX.Y.Z` | No | tag = `package.json` version → secret scan → tests + coverage gates → build → GitHub Release (zip, checksum, lcov, changelog notes). See [RELEASING.md](RELEASING.md). |
 
 ## Tests
 
 | Layer | Where | Command | What it proves |
 |-------|-------|---------|----------------|
-| Unit + contract (252 tests) | Node.js, no instance | `npm test` | Correlation rules, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, WCAG contrast, secret scanner, LLM prompt/parse, CMDB mapping, health rules, real-time watcher, sample history; vendor payload fixtures; client â†” `/dashboard` schema |
-| Coverage gate | Node.js | `npm run test:coverage` | Lines â‰¥ 90 %, functions â‰¥ 85 %, branches â‰¥ 80 % on the pure modules (currently 98.8 % lines) |
+| Unit + contract (252 tests) | Node.js, no instance | `npm test` | Correlation rules, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, WCAG contrast, secret scanner, LLM prompt/parse, CMDB mapping, health rules, real-time watcher, sample history; vendor payload fixtures; client ↔ `/dashboard` schema |
+| Coverage gate | Node.js | `npm run test:coverage` | Lines ≥ 90 %, functions ≥ 85 %, branches ≥ 80 % on the pure modules (currently 98.8 % lines) |
 | Build | Node.js | `npm run build` | TypeScript type check, Fluent metadata validation, React bundle |
 | ATF (9 tests, 75 checks) | On the instance | `npm run test:atf` | Correlation end to end, advanced correlation (coordinated, escalation, schedules, windows, flapping, merge, async), device health, integrations + CMDB, REST validation, 403 without a role, operator ACLs, response playbooks, webhook signatures |
 | Post-deploy smoke (9 checks) | Live instance over HTTP | `npm run test:smoke` | Real auth, ACLs and routing; live `/dashboard` against the client JSON schema; unsigned / signed / wrong-key / stale webhooks; read-only |
@@ -43,20 +43,20 @@ ATF tests run as dedicated test users with the app's roles, and ATF rolls back e
 
 ### 1. Repository secrets
 
-GitHub â†’ **Settings â†’ Secrets and variables â†’ Actions â†’ New repository secret**:
+GitHub → **Settings → Secrets and variables → Actions → New repository secret**:
 
 | Secret | Required | Value |
 |--------|----------|-------|
 | `SN_INSTANCE_URL` | yes | `https://dev530340.service-now.com` |
 | `SN_USER` | yes | A user that can install apps and run ATF (on a PDI: `admin`, or a dedicated `sentinel.ci` user with `admin` + `snc_basic_auth_api_access`) |
 | `SN_PASSWORD` | yes | That user's password |
-| `SLACK_WEBHOOK_URL` | no | Slack incoming webhook â†’ a message for every Deploy/ATF result and every CI failure |
+| `SLACK_WEBHOOK_URL` | no | Slack incoming webhook → a message for every Deploy/ATF result and every CI failure |
 | `TEAMS_WEBHOOK_URL` | no | Microsoft Teams incoming webhook (same messages) |
 | `SN_WEBHOOK_SECRET` | no | Same value as the instance property `x_2362746_sentinel.webhook.secret`; enables the signed-webhook smoke checks |
 
 ### 2. Environment (optional approval gate)
 
-GitHub â†’ **Settings â†’ Environments â†’ New environment** â†’ `pdi`. Add yourself as a required reviewer if every deploy needs a click.
+GitHub → **Settings → Environments → New environment** → `pdi`. Add yourself as a required reviewer if every deploy needs a click.
 
 ### 3. On the instance
 
@@ -73,7 +73,7 @@ The README badges point to `droman892/sn-sentinel`.
 | Channel | When |
 |---------|------|
 | **GitHub issue** labeled `ci-failure`, assigned to the person who pushed | A workflow fails on a branch (not on pull requests). Later failures add a comment. The issue closes automatically when the workflow passes again. |
-| **Email** | GitHub emails you about failed runs that you triggered (default in *Settings â†’ Notifications â†’ Actions*). Issue assignment also emails you. |
+| **Email** | GitHub emails you about failed runs that you triggered (default in *Settings → Notifications → Actions*). Issue assignment also emails you. |
 | **Slack / Teams** | Every result, when the webhook secret is set |
 | **Pull request check** | The "Unit tests" and "ATF (instance)" reports show on the PR and in the run summary |
 

@@ -1,6 +1,12 @@
 #!/bin/sh
-# Blocks a commit that contains a secret. Installed by "npm install" (package.json "prepare" sets core.hooksPath).
+# Runs before each commit. Installed by "npm install" (package.json "prepare" sets core.hooksPath).
+# 1. Blocks a commit that contains a secret.
 node scripts/check-secrets.mjs --staged || {
   echo "Commit blocked by the secret scan. See the findings above."
+  exit 1
+}
+# 2. Blocks a commit that contains broken characters (mojibake, BOM, hidden characters).
+node scripts/check-text.mjs --staged || {
+  echo "Commit blocked by the text check. Run \"npm run text:fix\", review, \"git add\", and commit again."
   exit 1
 }

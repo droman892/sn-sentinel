@@ -38,6 +38,9 @@ jobs:
       - name: Secret scan (tracked files)
         run: npm run secrets:check
 
+      - name: Text check (mojibake, BOM, hidden characters)
+        run: npm run text:check
+
       - name: Unit and contract tests
         run: npm run test:ci
 
