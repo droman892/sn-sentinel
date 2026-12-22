@@ -346,6 +346,9 @@ This project uses **no paid AI**, and **no AI at runtime by default**.
 | **Auto-tuning of thresholds** (suggest new rule values from history) | Less manual tuning, lower noise | A human must approve every change; a bad suggestion can hide real events |
 | **Natural-language search** ("forced doors at data centers this week") | Faster investigation | Must translate to safe, scoped queries; ACLs must still apply |
 | **Video/vision triage** (classify motion as person / vehicle / animal) | Big noise reduction for camera alarms | Heavy compute; privacy rules for video; usually done in the VMS, not in ServiceNow |
+| **Vendor adapter mapping** (draft an adapter and its tests from sample events) | Connects a new security system faster; today each new format needs a developer | A developer reviews the mapping; contract tests must pass before release; sample events can contain personal data |
+| **Device failure prediction** (from heartbeat gaps, flapping and repair history) | Repairs a camera or reader before it becomes a blind spot; today the app reacts after 2 missed heartbeats | Needs months of real device history (demo data cannot prove it); false warnings cost site visits |
+| **Automatic low-risk actions** (open a repair task, ask the site contact, draft the shift report) | Less routine work for operators | Only actions that are easy to undo; high-risk actions still need approval; every action is logged; starts only after the triage agent is proven |
 | **AI-assisted development** (used for this project) | Faster scaffolding, tests and docs | Every change still needs review and tests (CI enforces them) |
 
 ### AI Triage Agent (Design, Not Built)
