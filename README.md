@@ -15,6 +15,8 @@
 <img alt="React" src="https://img.shields.io/badge/React-19-61dafb">
 </p>
 
+https://github.com/user-attachments/assets/0e08faa7-32b7-4ce6-9ebe-9954e91f55cf
+
 **Physical security alarm correlation and device health, built on ServiceNow with the ServiceNow SDK (Fluent + TypeScript + React).**
 
 Security operations centers (SOCs) receive thousands of raw alarms from access control, video and intrusion systems. Most are noise: a door held open during a delivery, one bad badge swipe. Operators stop looking, and the real event gets lost.
@@ -188,6 +190,8 @@ Detection is half the job; a SOC is judged on **consistent response**. Every new
 
 `x_2362746_sentinel_dashboard.do` — React, one `GET /dashboard` call (server-side `GlideAggregate`), updated in **real time** through the platform's AMB record watcher, plus a 15-second heartbeat sync.
 
+![SN Sentinel SOC dashboard with sample history: KPI tiles, device health for 12 sites, open security incidents and the live alarm feed](docs/images/dashboard.png)
+
 | Area | Content |
 |------|---------|
 | Header | Theme toggle (Dark default / Light) · live indicator: a moving heartbeat trace, a beacon that pulses on every 15 s sync and ripples on every real-time event, and the link state (Real-Time / Reconnecting / Polling / Connection Lost) |
@@ -222,6 +226,10 @@ Detection is half the job; a SOC is judged on **consistent response**. Every new
 | POST | `/demo/reset` | admin | Deletes alarms, incidents, tasks, test devices, ingest log; keeps configuration |
 
 Every call writes a row to the **Ingest Log** (caller, counts, status, duration), which feeds the API Health panel.
+
+**Example:** a card reader reports tampering. One signed event creates one alarm and one security incident.
+
+![Postman: POST to /ingest/access-control with a READER_TAMPER event. The response is 200 OK with incidents_created 1 and message success](docs/images/postman-request.png)
 
 <details><summary>Example payloads</summary>
 
