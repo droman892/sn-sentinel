@@ -338,6 +338,7 @@ This project uses **no paid AI**, and **no AI at runtime by default**.
 
 | AI Improvement | Value | Trade-Offs |
 |----------------|-------|------------|
+| **AI triage agent** (`AiAgent` in the SDK; [design below](#ai-triage-agent-design-not-built)) | Collects the context and recommends the next step; a person approves | Paid license; not on PDIs; needs an evaluation set and human approval for each action |
 | **LLM incident summary** (rewrite the rule-based text) | More natural language for the operator | Cost per call; data leaves the instance (unless self-hosted / Now Assist); non-deterministic text; must never add facts (prompt forbids it, but it needs review) |
 | **Now Assist skill** (`NowAssistSkillConfig` in the SDK) | Native, governed, data stays in the ServiceNow trust boundary | Paid license (Pro Plus / Enterprise Plus); not on PDIs |
 | **Anomaly detection on alarm rates** (per device / site / hour) | Finds unusual patterns that fixed thresholds miss | Needs weeks of history; false positives at first; explainability for operators |
@@ -346,6 +347,44 @@ This project uses **no paid AI**, and **no AI at runtime by default**.
 | **Natural-language search** ("forced doors at data centers this week") | Faster investigation | Must translate to safe, scoped queries; ACLs must still apply |
 | **Video/vision triage** (classify motion as person / vehicle / animal) | Big noise reduction for camera alarms | Heavy compute; privacy rules for video; usually done in the VMS, not in ServiceNow |
 | **AI-assisted development** (used for this project) | Faster scaffolding, tests and docs | Every change still needs review and tests (CI enforces them) |
+
+### AI Triage Agent (Design, Not Built)
+
+> **Status:** design only. AI Agents need a Now Assist license and are not available on a PDI, so nothing in this section runs today.
+
+**Principle: rules decide, AI advises, a person approves.** The correlation engine still creates the incident and sets its priority, because those results must be repeatable and auditable. The agent does the reading that an operator does in the first minutes, and recommends the next step.
+
+```mermaid
+flowchart LR
+    INC[("New P1 / P2<br/>Security Incident")] -->|async trigger| AG["Triage agent"]
+    AG -->|reads| CTX[("Alarms · site risk · device health<br/>maintenance windows · playbook · past incidents")]
+    AG --> REC["Recommendation<br/>+ evidence + confidence"]
+    REC --> OP{"Operator"}
+    OP -->|approves| ACT["Work note · playbook step<br/>maintenance task"]
+    OP -->|rejects + reason| FB[("Feedback for evaluation")]
+```
+
+| Tool | What It Does | Mode |
+|------|--------------|------|
+| Get incident context | Reads the incident, its alarms, the site and the device | `autopilot` (read only) |
+| Check device and maintenance | Reads heartbeats, open tasks and maintenance windows, to separate a fault from a threat | `autopilot` (read only) |
+| Find similar incidents | Reads closed incidents at the same site or device and how they ended | `autopilot` (read only) |
+| Add triage note | Writes the recommendation, with links to the evidence, as a work note | `copilot` (operator approves) |
+| Update a playbook step or open a maintenance task | Uses the existing business rules, so the audit trail stays the same | `copilot` (operator approves) |
+
+**Example output:** *"Likely a real intrusion (high confidence). Six denied badges at the mantrap, then the server hall door was forced 3 minutes later. Both devices are online and no maintenance window is active. Next: playbook step 1, check live video."*
+
+**Guardrails**
+
+* **Never allowed:** change a priority, close or suppress an incident, edit a rule, or contact the police. No tool exists for these actions.
+* **Least privilege:** the agent has its own execute ACL (`securityAcl`), and `dataAccess` limits it to the operator role. Table ACLs still apply.
+* **Untrusted input:** text from vendor events is data, not instructions. The tools return selected fields, not the raw payload.
+* **Evidence required:** each statement names an alarm, device or incident. With no evidence, the agent answers "not enough information".
+* **Fails safe:** it runs after the incident exists and outside the alarm request. If it is slow or fails, the rule-based summary and the playbook are already there.
+
+**How to prove it before release:** replay closed incidents with known results and compare the recommendation with the real outcome. Then run it in shadow mode, where operators do not see the output. Track agreement rate, missed real threats (the most important number), unsupported statements, time to acknowledge, and cost per incident.
+
+**How to build it:** `AiAgent` in Fluent with script tools that call the existing typed modules, in the same repository, tests and pipeline. Add more agents with `AiAgenticWorkflow` (for example investigation or shift reports) only when one agent is proven.
 
 ---
 
@@ -359,6 +398,7 @@ This project uses **no paid AI**, and **no AI at runtime by default**.
 | Secret scanning (pre-commit, CI, gitleaks history, GitHub push protection), SemVer releases | ✅ Implemented |
 | Vendor adapters, ingest log, API health, stale heartbeats, CMDB sync, SLAs, P1 email, table cleaner, real-time dashboard, typed REST handlers | ✅ Implemented (+ unit / ATF tests) |
 | Rule-based summary; optional LLM hook | ✅ Implemented (LLM off by default) |
+| AI triage agent | 📄 Design only ([design](#ai-triage-agent-design-not-built)): needs a Now Assist license |
 | REST rate limiting | 📄 Documented: use a *Rate Limit Rule* for the `integration` role on the SN Sentinel API (left out so a misconfigured limit cannot block the demo) |
 | OAuth 2.0 client credentials for integrations | ✅ Implemented ([docs/OAUTH.md](docs/OAUTH.md)): short-lived Bearer tokens per vendor; Basic auth kept as fallback; HMAC stays as the body-integrity layer |
 | mTLS for integrations | 📄 Documented next step: client certificates per vendor, no API code change |
