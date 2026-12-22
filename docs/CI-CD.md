@@ -31,7 +31,7 @@ flowchart LR
 
 | Layer | Where | Command | What it proves |
 |-------|-------|---------|----------------|
-| Unit + contract (252 tests) | Node.js, no instance | `npm test` | Correlation rules, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, WCAG contrast, secret scanner, LLM prompt/parse, CMDB mapping, health rules, real-time watcher, sample history; vendor payload fixtures; client ↔ `/dashboard` schema |
+| Unit + contract (280 tests) | Node.js, no instance | `npm test` | Correlation rules, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, WCAG contrast, secret scanner, LLM prompt/parse, CMDB mapping, health rules, real-time watcher, sample history; vendor payload fixtures; client ↔ `/dashboard` schema |
 | Coverage gate | Node.js | `npm run test:coverage` | Lines ≥ 90 %, functions ≥ 85 %, branches ≥ 80 % on the pure modules (currently 98.8 % lines) |
 | Build | Node.js | `npm run build` | TypeScript type check, Fluent metadata validation, React bundle |
 | ATF (9 tests, 75 checks) | On the instance | `npm run test:atf` | Correlation end to end, advanced correlation (coordinated, escalation, schedules, windows, flapping, merge, async), device health, integrations + CMDB, REST validation, 403 without a role, operator ACLs, response playbooks, webhook signatures |

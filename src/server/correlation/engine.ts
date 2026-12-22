@@ -1,7 +1,7 @@
 import { gs, GlideRecord, GlideDateTime } from '@servicenow/glide'
 import {
     validatePayload, normalizeSeverity, normalizeTime, correlationKey, reachesThreshold, incidentTitle,
-    isBusinessHours, ruleAppliesAt, adjustPriority, shouldEscalate, isFlapping, comboMatches, buildSummary,
+    isBusinessHours, ruleAppliesAt, adjustPriority, shouldEscalate, isFlapping, comboMatches, buildSummary, resultMessage,
     ALARM_LABELS, FLAP_LIMIT, FLAP_WINDOW_MINUTES,
 } from './rules.ts'
 import { openTaskFor } from '../health/health.ts'
@@ -510,7 +510,7 @@ function result(alarm: GlideRecord, action: 'created' | 'attached' | 'none', inc
         state: alarm.getValue('state') as string,
         security_incident: incidentNumber || undefined,
         incident_action: action,
-        message: message,
+        message: resultMessage(action, message),
     }
 }
 

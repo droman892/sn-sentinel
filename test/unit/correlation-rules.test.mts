@@ -2,7 +2,7 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import {
     ALARM_TYPES, validatePayload, normalizeSeverity, normalizeTime, correlationKey,
-    reachesThreshold, incidentTitle, noiseReductionPct,
+    reachesThreshold, incidentTitle, noiseReductionPct, resultMessage,
 } from '../../src/server/correlation/rules.ts'
 
 describe('validatePayload', () => {
@@ -20,6 +20,16 @@ describe('validatePayload', () => {
     test('requires device_id', () => {
         assert.deepEqual(validatePayload({ alarm_type: 'motion' }), { ok: false, message: 'device_id is required.' })
     })
+})
+
+describe('resultMessage', () => {
+    test('says success when the alarm created an incident', () => assert.equal(resultMessage('created'), 'success'))
+    test('says success when the alarm joined an open incident', () => assert.equal(resultMessage('attached'), 'success'))
+    test('a specific message wins over success', () => {
+        assert.equal(resultMessage('attached', 'Merged into an incident.'), 'Merged into an incident.')
+        assert.equal(resultMessage('none', 'Below threshold (1 of 3).'), 'Below threshold (1 of 3).')
+    })
+    test('never says success when no incident was created or updated', () => assert.equal(resultMessage('none'), undefined))
 })
 
 describe('normalizeSeverity', () => {

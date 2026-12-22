@@ -5,7 +5,7 @@
 <a href="https://github.com/droman892/sn-sentinel/actions/workflows/deploy.yml"><img alt="Deploy and ATF" src="https://github.com/droman892/sn-sentinel/actions/workflows/deploy.yml/badge.svg"></a><br>
 <a href="https://github.com/droman892/sn-sentinel/actions/workflows/security.yml"><img alt="Secret Scan" src="https://github.com/droman892/sn-sentinel/actions/workflows/security.yml/badge.svg"></a><br>
 <a href="https://github.com/droman892/sn-sentinel/releases"><img alt="Release" src="https://img.shields.io/github/v/release/droman892/sn-sentinel?sort=semver"></a><br>
-<img alt="Unit and contract tests" src="https://img.shields.io/badge/unit%20%2B%20contract%20tests-252%20passing-brightgreen"><br>
+<img alt="Unit and contract tests" src="https://img.shields.io/badge/unit%20%2B%20contract%20tests-280%20passing-brightgreen"><br>
 <img alt="Coverage" src="https://img.shields.io/badge/coverage-98.8%25%20lines%20(gate%2090%25)-brightgreen"><br>
 <img alt="ATF" src="https://img.shields.io/badge/ATF-9%20tests%20%C2%B7%2075%20checks-brightgreen"><br>
 <img alt="Smoke test" src="https://img.shields.io/badge/post--deploy%20smoke-9%2F9-brightgreen"><br>
@@ -281,7 +281,7 @@ Six test layers, from fastest to most real:
 
 | Layer | Command | What it proves | Result |
 |-------|---------|----------------|--------|
-| **Unit** (Node, no instance) | `npm test` | Pure rules: correlation, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, contrast, secret scanner | **252 passing** (unit + contract) |
+| **Unit** (Node, no instance) | `npm test` | Pure rules: correlation, schedules, site risk, escalation, flapping, coordinated pairs, summaries, adapters, HMAC/SHA-256, playbook rules, theme, contrast, secret scanner | **280 passing** (unit + contract) |
 | **Contract** (Node) | `npm run test:contract` | Recorded vendor payloads map to the alarm contract; every field the React client reads is required by the `/dashboard` JSON schema | included above |
 | **Coverage gate** | `npm run test:coverage` | Lines ≥ 90 %, functions ≥ 85 %, branches ≥ 80 % on the pure modules, or CI fails | **98.8 % lines** |
 | **Build** | `npm run build` | Type check, Fluent validation, React bundle | ✅ |
@@ -307,7 +307,7 @@ Failures open a GitHub issue (closed automatically on recovery) and can post to 
 The repository is public, so secrets are kept out by **four independent layers**:
 
 1. **Design** — the webhook secret and instance credentials live only on the instance or in GitHub Actions secrets; local scripts read them from the environment or a git-ignored `.env.local` ([.env.example](.env.example) shows the names).
-2. **Pre-commit hook** — `.githooks/pre-commit` runs `scripts/check-secrets.mjs --staged` and blocks the commit (installed by `npm install`).
+2. **Git hooks** — `.githooks/pre-commit` runs `scripts/check-secrets.mjs --staged` and blocks the commit (installed by `npm install`). `.githooks/pre-push` runs the same full-history gitleaks scan as CI and blocks the push.
 3. **CI** — the same scanner on every push, plus **gitleaks over every commit in history** ([.gitleaks.toml](.gitleaks.toml) adds ServiceNow rules: credentialed instance URLs, `SN_PASSWORD`-style assignments, session cookies).
 4. **GitHub** — secret scanning and push protection are enabled on the repository.
 

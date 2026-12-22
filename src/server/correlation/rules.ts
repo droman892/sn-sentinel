@@ -28,6 +28,16 @@ export function validatePayload(payload: unknown): PayloadCheck {
     return { ok: true }
 }
 
+/**
+ * The message of one alarm result, so an API client never gets an empty message for a processed alarm.
+ * A specific message (for example a suppression reason) always wins. An alarm that created or joined
+ * an incident is "success".
+ */
+export function resultMessage(action: 'created' | 'attached' | 'none', message?: string): string | undefined {
+    if (message) return message
+    return action === 'none' ? undefined : 'success'
+}
+
 /** Severity 1-4. Anything else becomes 3 (moderate). */
 export function normalizeSeverity(value: unknown): string {
     const n = parseInt(String(value === undefined || value === null || value === '' ? '3' : value), 10)

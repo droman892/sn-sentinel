@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- API results: `message` is now `"success"` when an alarm creates or joins an incident (it was `null`). Suppressed, duplicate and rejected alarms keep their specific message.
+- The pre-commit and pre-push hooks run gitleaks with the same rules as GitHub, so a finding stops the push.
+
+### Fixed
+
+- Secret Scan workflow: a fake password in a unit test was reported as a leak. It is now a reviewed exception for that one finding.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added

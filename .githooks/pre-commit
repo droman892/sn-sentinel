@@ -5,7 +5,14 @@ node scripts/check-secrets.mjs --staged || {
   echo "Commit blocked by the secret scan. See the findings above."
   exit 1
 }
-# 2. Blocks a commit that contains broken characters (mojibake, BOM, hidden characters).
+# 2. The same gitleaks rules as GitHub, on the staged changes (pre-push makes gitleaks mandatory).
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --config .gitleaks.toml --redact --verbose --no-banner . || {
+    echo "Commit blocked by gitleaks. See the finding above."
+    exit 1
+  }
+fi
+# 3. Blocks a commit that contains broken characters (mojibake, BOM, hidden characters).
 node scripts/check-text.mjs --staged || {
   echo "Commit blocked by the text check. Run \"npm run text:fix\", review, \"git add\", and commit again."
   exit 1

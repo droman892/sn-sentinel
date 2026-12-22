@@ -6,6 +6,16 @@ node scripts/check-secrets.mjs || {
   echo "Push blocked by the secret scan. See the findings above."
   exit 1
 }
+# The same gitleaks scan as the "Secret Scan" workflow (full history), so GitHub never finds a problem first.
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "Push blocked: gitleaks is not installed, so the secret scan cannot run."
+  echo "Install it (Windows: winget install Gitleaks.Gitleaks), open a new terminal, and push again."
+  exit 1
+fi
+gitleaks git --config .gitleaks.toml --redact --verbose --no-banner . || {
+  echo "Push blocked by gitleaks. See the finding above."
+  exit 1
+}
 if ! node scripts/check-text.mjs; then
   echo ""
   echo "Repairing the files automatically..."

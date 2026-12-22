@@ -55,11 +55,13 @@
             expect(r1.status).toBe('created');
             expect(r1.state).toBe('suppressed');
             expect(r1.incident_action).toBe('none');
+            expect(r1.message).toContain('Below threshold');
         });
 
         it('2nd alarm in the window reaches the threshold and creates one incident', function () {
             r2 = alarm(doorA, 4, '2');
             expect(r2.incident_action).toBe('created');
+            expect(r2.message).toBe('success');
             expect(r2.security_incident).toMatch(/^SSI/);
             incident = get('x_2362746_sentinel_incident', 'number=' + r2.security_incident);
             expect(incident).not.toBeNull();
@@ -80,6 +82,7 @@
         it('3rd alarm attaches to the open incident instead of creating a new one', function () {
             r3 = alarm(doorA, 2, '3');
             expect(r3.incident_action).toBe('attached');
+            expect(r3.message).toBe('success');
             expect(r3.security_incident).toBe(r2.security_incident);
             expect(get('x_2362746_sentinel_incident', 'number=' + r2.security_incident).getValue('alarm_count')).toBe('3');
         });
@@ -87,6 +90,7 @@
         it('the same external_event_id is processed only once', function () {
             var dup = alarm(doorA, 2, '3');
             expect(dup.status).toBe('duplicate');
+            expect(dup.message).toContain('already received');
             expect(dup.alarm).toBe(r3.alarm);
         });
 

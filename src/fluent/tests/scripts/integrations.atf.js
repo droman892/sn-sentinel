@@ -43,6 +43,7 @@
             var r = call('access-control', { event_id: 'AC-' + uid, door_id: doorId, event_type: 'DOOR_FORCED_OPEN' });
             expect(r.status).toBe(200);
             expect(r.body.summary.incidents_created).toBe(1);
+            expect(r.body.results[0].message).toBe('success');
         });
         it('unsupported events are rejected with a message, not an error', function () {
             var r = call('access-control', [{ event_id: 'X1-' + uid, door_id: doorId, event_type: 'DOOR_OPENED' }]);
